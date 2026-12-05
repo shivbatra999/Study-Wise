@@ -1,0 +1,11 @@
+# Runtime (all permit free use and publishing our source: CON-04)
+fastapi>=0.110,<1          # MIT
+uvicorn>=0.29              # BSD-3
+python-multipart>=0.0.9    # Apache-2.0 (file uploads)
+pypdf>=4.2                 # BSD-3 (chosen over PyMuPDF, which is AGPL-3.0)
+python-pptx>=0.6.23        # MIT
+
+# Tests
+pytest>=8
+pytest-cov>=5
+httpx>=0.27                # FastAPI TestClient

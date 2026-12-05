@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study-Wise</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  .notice { padding: .75rem 1rem; border: 1px solid #c62828; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>Study-Wise</h1>
+<p>Placeholder page. Owner: Lokesh (StudyUI). Screens to build: courses (step 0), import (UC-01),
+ask (UC-02), quiz (UC-03), and the runtime-down notice (FR-15).</p>
+<div id="runtime"></div>
+<script>
+  // FR-15: show the runtime notice from /api/runtime-status.
+  fetch('/api/runtime-status').then(r => r.json()).then(s => {
+    if (!s.available) {
+      const box = document.getElementById('runtime');
+      box.className = 'notice';
+      box.textContent = 'The local AI runtime is not running: ' + s.steps.join(' ');
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>

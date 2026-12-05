@@ -31,6 +31,22 @@ source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
 
 # Install required Python packages
 pip install -r backend/requirements.txt
+```
+
+## Running Study-Wise (P3)
+
+Prerequisites: Python 3.10 or newer; Ollama with `llama3.2:3b` and `nomic-embed-text` pulled (only for real answers; tests do not need it).
+
+```bash
+git clone https://github.com/shivbatra999/Study-Wise.git
+cd Study-Wise
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest --cov --cov-config=.coveragerc
+cd backend && python -m studywise                       # open http://127.0.0.1:8765
+```
+
+Data is stored in `~/.studywise/` (override with `STUDYWISE_DATA_DIR`). No accounts, keys or credentials are needed.
 
 ## Course deliverables (CS 3354)
 
