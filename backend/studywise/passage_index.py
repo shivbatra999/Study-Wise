@@ -7,7 +7,7 @@ Vectors come from RuntimeGateway.embed and are stored in the passage.vector colu
 
 import math
 from array import array
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Tuple
 
 from .domain import Passage, ScoredPassage
 from .ingest import PageText
@@ -99,3 +99,24 @@ class PassageIndex:
         # Highest score first; passage id breaks ties so results are repeatable.
         scored.sort(key=lambda s: (-s.score, s.passage.id))
         return scored[:k]
+
+    def sample_passages(self, course_id: int, material_ids: List[int], n: int) -> List[Tuple[Passage, str]]:
+        """Up to n passages spread evenly over the chosen materials, in material and page order (UC-03 row 6b).
+
+        A quiz has no question to rank by, so instead of find_relevant it takes pages across the whole
+        selection: the quiz then covers the chosen materials rather than a few similar pages. Only materials
+        in the given course count (FR-07, FR-12). Returns (passage, material name) pairs; no runtime call.
+        """
+        if n <= 0 or not material_ids:
+            return []
+        rows = self.db.execute(
+            "SELECT p.id, p.material_id, p.page, p.text, m.name AS material_name "
+            "FROM passage p JOIN material m ON m.id = p.material_id "
+            f"WHERE m.course_id = ? AND p.material_id IN ({','.join('?' * len(material_ids))}) "
+            "ORDER BY m.id, p.page, p.id",
+            [course_id, *material_ids],
+        ).fetchall()
+        if len(rows) > n:
+            rows = [rows[i * len(rows) // n] for i in range(n)]
+        return [(Passage(id=r["id"], material_id=r["material_id"], page=r["page"], text=r["text"]),
+                 r["material_name"]) for r in rows]
