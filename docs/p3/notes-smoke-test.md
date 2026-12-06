@@ -15,7 +15,7 @@ the way a student would, and write down what worked and what broke. Problems fou
 | How | A scripted student session in headless Chrome over the DevTools protocol: every step below went through the real page (`static/index.html`), including choosing the file in the file input |
 
 The P2 PDF is denser than lecture slides and full of bracketed IDs (`[ADR-02]`, `FR-15`), so it is a hard case for
-citations. Lokesh repeats the run on his own course PDF before the benchmark; add the results below.
+citations. The run was repeated the same evening on the two benchmark decks (second run, below).
 
 ## What worked
 
@@ -70,3 +70,41 @@ citations. Lokesh repeats the run on his own course PDF before the benchmark; ad
 - Answer times through the page: 11.6 s (first question, includes loading the model), 1.5 s.
 - End-to-end answer times over the 14-question set: on-topic 2.5 to 12.5 s; off-topic 0.0 s (gate).
 - Quiz: 5 questions in 10.1 s.
+
+## Second run: the two benchmark decks (5 Dec 2026, evening)
+
+Same machine and runtime; code: `main` plus #56 and #57 (not yet merged). Material: Lokesh's copies of
+`SEKER_L13_L14_Use_Case_Analysis.pdf` and `SEKER_L15_L16_High_Level_Design.pdf`, the decks `docs/benchmark` was written
+from. They are instructor material and are not committed (SH2, CH-15); only page numbers and timings are recorded here.
+
+**Through the page (headless Chrome):** both decks chosen together in the file input and imported in **3.5 s**,
+listed as 33 and 38 pages (71 in total, as in S-01). Re-importing one gave the UC-01 A4 question. B20 ("five headings of
+an architecture decision record") was answered correctly with the expected **p. 28** in 5.3 s; B02 was answered with
+the expected content but cited **p. 17**, not the expected p. 6. "Who won the 2022 World Cup?" was refused. A 5-question
+quiz came back in 10.3 s with questions and sources from both decks (FR-12); no page errors.
+
+**Benchmark preview through the API** (all 20 questions from `docs/benchmark/benchmark.csv`, then its 5 off-topic
+questions, in one course holding only the two decks). This is a preview for the known-defects table, **not the QR-03
+result**: QR-03 needs two reviewers to mark each answer against `expected_answer`; here only "was the expected page
+cited" was checked by script.
+
+| Measure | This run | S-01 (P2 section 8) | Requirement |
+|---|---|---|---|
+| Answered (not refused) | 14 / 20 | n/a | |
+| Expected page among the citations | **11 / 20** | expected page retrieved for 17 / 20 | QR-03: at least 17 / 20 correct *and* cited at the listed page |
+| Off-topic refused | **5 / 5**, all at the gate in 0.0 s | 4 / 5 (the TCP question was answered) | FR-09: 5 / 5 |
+| 18th-fastest answer | **6.6 s** (median 4.1 s, slowest 7.6 s) | 15.1 s (median 7.4 s) | QR-01: at most 20 s |
+
+Per question: expected page cited for B03, B05, B07, B08, B11, B13, B15, B16, B17, B19, B20. Answered but citing another
+page: B02 (cited p. 17, expected p. 6), B09 (p. 4, expected p. 11), B14 (p. 32, expected p. 13). Refused: B01, B04 (at the
+gate), B06, B10, B12, B18.
+
+7. **R9 is live: broken ligatures in the Chapter 8 deck.** The stored text of `SEKER_L15_L16_High_Level_Design.pdf` has
+   "Dles" for "files" on pages 10, 17 and 25, and the coupling page (p. 8) reads "Wri\x0bng" for "Writing" (the "ti"
+   ligature comes out as a control character). B12 ("five levels of coupling", p. 8) is refused, the same miss S-01
+   attributed to this page. `text_cleanup.normalize_ligatures` (Shivansh, R9) is still the pass-through default; this
+   page and these strings are the real broken inputs its tests can use as oracles.
+8. **QR-03 is not met yet on the preview (11 / 20 against 17).** Six questions are refused (defect 1's relevance
+   check and gate, plus defect 7) and three cite a different page from the answer key. QR-01 and FR-09 pass with room
+   to spare, so the remaining budget (13 s on the 18th-fastest answer) can go to retrieval fixes (smaller passages,
+   more than 3 pages) before any larger model, as ADR-04 already says.
