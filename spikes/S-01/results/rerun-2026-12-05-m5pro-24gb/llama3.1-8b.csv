@@ -1,0 +1,68 @@
+id,kind,seconds,best_score,expected,retrieved,check_passed,eval_tokens,answer
+B01,benchmark,4.83,0.799,SEKER_L13_L14_Use_Case_Analysis.pdf p.5,SEKER_L13_L14_Use_Case_Analysis.pdf p.5; SEKER_L13_L14_Use_Case_Analysis.pdf p.1; SEKER_L13_L14_Use_Case_Analysis.pdf p.2,True,90,"A use case can be specified at three levels: High-Level (for the stakeholder), Expanded (for the builder), and Three Levels of Specification (no specific reader mentioned). The High-Level level has two clauses, while the Expanded level is a two-column table.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.5], [SEKER_L13_L14_Use_Case_Analysis.pdf p.5]"
+B02,benchmark,2.59,0.712,SEKER_L13_L14_Use_Case_Analysis.pdf p.6,SEKER_L13_L14_Use_Case_Analysis.pdf p.18; SEKER_L13_L14_Use_Case_Analysis.pdf p.1; SEKER_L13_L14_Use_Case_Analysis.pdf p.17,False,32,"Step (0) describes what the actor finds before touching anything.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.17]"
+B03,benchmark,4.91,0.755,SEKER_L13_L14_Use_Case_Analysis.pdf p.8,SEKER_L13_L14_Use_Case_Analysis.pdf p.8; SEKER_L13_L14_Use_Case_Analysis.pdf p.9; SEKER_L13_L14_Use_Case_Analysis.pdf p.11,True,75,"To decide whether something is a pre-condition or an alternate flow, ask: ""can this be false while the system is working normally?"" If yes, it is an alternate flow, not a pre-condition. Pre-conditions are things you may assume; everything else you must handle.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.8]"
+B04,benchmark,5.04,0.605,SEKER_L13_L14_Use_Case_Analysis.pdf p.9,SEKER_L13_L14_Use_Case_Analysis.pdf p.17; SEKER_L13_L14_Use_Case_Analysis.pdf p.5; SEKER_L13_L14_Use_Case_Analysis.pdf p.20,False,83,"TUCCW is not mentioned in the provided passages. However, TUCEW is mentioned in [SEKER_L13_L14_Use_Case_Analysis.pdf p.5] as ""Two clauses: TUCBW and TUCEW. TUCBW the rider selects a stop... TUCEW the panel shows two predictions. For the stakeholder.""
+
+No material in this course covers that question."
+B05,benchmark,3.32,0.746,SEKER_L13_L14_Use_Case_Analysis.pdf p.14,SEKER_L13_L14_Use_Case_Analysis.pdf p.14; SEKER_L15_L16_High_Level_Design.pdf p.23; SEKER_L13_L14_Use_Case_Analysis.pdf p.24,True,35,"Correctness scored the lowest, with a mean score of 3.22.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.14]"
+B06,benchmark,3.38,0.746,SEKER_L13_L14_Use_Case_Analysis.pdf p.15,SEKER_L13_L14_Use_Case_Analysis.pdf p.15; SEKER_L13_L14_Use_Case_Analysis.pdf p.14; SEKER_L13_L14_Use_Case_Analysis.pdf p.16,True,46,"In Cheng et al. (2026), LLMs recovered attributes in class diagrams at a rate of under 4.5%.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.15]"
+B07,benchmark,4.34,0.833,SEKER_L13_L14_Use_Case_Analysis.pdf p.13,SEKER_L13_L14_Use_Case_Analysis.pdf p.13; SEKER_L15_L16_High_Level_Design.pdf p.21; SEKER_L15_L16_High_Level_Design.pdf p.10,True,44,"Hertz sued Accenture for more than $32 million in fees already paid. The suit was filed in 2019.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.13]"
+B08,benchmark,4.07,0.734,SEKER_L13_L14_Use_Case_Analysis.pdf p.21,SEKER_L13_L14_Use_Case_Analysis.pdf p.18; SEKER_L13_L14_Use_Case_Analysis.pdf p.21; SEKER_L13_L14_Use_Case_Analysis.pdf p.14,True,80,"The four translation cases are: CASE A, where the subject is an actor and the actor's lifeline sends the message to an object; CASE B, where an object acts upon an actor; CASE C, where an object acts upon another object; and CASE D, where an object acts upon itself.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.21]"
+B09,benchmark,4.47,0.73,SEKER_L13_L14_Use_Case_Analysis.pdf p.11,SEKER_L13_L14_Use_Case_Analysis.pdf p.2; SEKER_L13_L14_Use_Case_Analysis.pdf p.4; SEKER_L13_L14_Use_Case_Analysis.pdf p.11,True,74,"The two questions that separate analysis from design are questions 9 and 10 on the review checklist. Question 9 asks if there is any background processing that should not be here, and question 10 asks if any row names a technology, a store or a screen widget.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.11]"
+B10,benchmark,3.77,0.708,SEKER_L13_L14_Use_Case_Analysis.pdf p.24,SEKER_L13_L14_Use_Case_Analysis.pdf p.23; SEKER_L13_L14_Use_Case_Analysis.pdf p.24; SEKER_L13_L14_Use_Case_Analysis.pdf p.19,True,47,"Return messages should be drawn as dashed, grey, and unnumbered. They represent the answer to a step, not a new one.
+
+[SEKER_L13_L14_Use_Case_Analysis.pdf p.24]"
+B11,benchmark,3.69,0.721,SEKER_L15_L16_High_Level_Design.pdf p.6,SEKER_L15_L16_High_Level_Design.pdf p.6; SEKER_L15_L16_High_Level_Design.pdf p.7; SEKER_L15_L16_High_Level_Design.pdf p.5,True,40,"The four parts of a quality-attribute scenario are: Stimulus, Artifact, Response, and Response Measure.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.6]"
+B12,benchmark,5.81,0.697,SEKER_L15_L16_High_Level_Design.pdf p.8,SEKER_L15_L16_High_Level_Design.pdf p.5; SEKER_L15_L16_High_Level_Design.pdf p.12; SEKER_L15_L16_High_Level_Design.pdf p.18,False,69,"Unfortunately, the provided passages do not explicitly list the five levels of coupling from worst to best. However, they do mention ""low coupling"" as a desirable quality attribute, which implies that high coupling is undesirable.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.12]
+
+No material in this course covers that question."
+B13,benchmark,5.07,0.726,SEKER_L15_L16_High_Level_Design.pdf p.10,SEKER_L15_L16_High_Level_Design.pdf p.10; SEKER_L15_L16_High_Level_Design.pdf p.5; SEKER_L15_L16_High_Level_Design.pdf p.21,True,51,"62% of all defect-fixing work fell on the tightly coupled ""core"" files, which were only 25.8% of the files in the system.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.10]"
+B14,benchmark,6.49,0.677,SEKER_L15_L16_High_Level_Design.pdf p.13,SEKER_L15_L16_High_Level_Design.pdf p.13; SEKER_L15_L16_High_Level_Design.pdf p.31; SEKER_L15_L16_High_Level_Design.pdf p.32,True,90,"The four views of the 4+1 model are: Architectural Views, which include the Logical View, Process View, Development View, and Physical View. The +1 is the Scenario View, which is a handful of use cases walked through all four views at once.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.13] [SEKER_L15_L16_High_Level_Design.pdf p.13]"
+B15,benchmark,4.65,0.831,SEKER_L15_L16_High_Level_Design.pdf p.15,SEKER_L15_L16_High_Level_Design.pdf p.15; SEKER_L15_L16_High_Level_Design.pdf p.5; SEKER_L13_L14_Use_Case_Analysis.pdf p.6,True,67,"A trust boundary says what you believe, whereas a system boundary says what you build. Crossing a trust boundary costs a check (validate, authenticate, or authorise), whereas crossing a system boundary costs a decision (build, buy, or call).
+
+[SEKER_L15_L16_High_Level_Design.pdf p.15]"
+B16,benchmark,4.56,0.741,SEKER_L15_L16_High_Level_Design.pdf p.16,SEKER_L15_L16_High_Level_Design.pdf p.16; SEKER_L15_L16_High_Level_Design.pdf p.31; SEKER_L15_L16_High_Level_Design.pdf p.18,True,61,"A layer may call the layer below it, and nothing else. No arrow points upward, and no arrow may skip a layer.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.16], [SEKER_L15_L16_High_Level_Design.pdf p.31]"
+B17,benchmark,4.58,0.737,SEKER_L15_L16_High_Level_Design.pdf p.20,SEKER_L15_L16_High_Level_Design.pdf p.20; SEKER_L15_L16_High_Level_Design.pdf p.21; SEKER_L13_L14_Use_Case_Analysis.pdf p.13,True,36,"16,900 flights were cancelled, and the DOT imposed a $140 million civil penalty.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.20]"
+B18,benchmark,5.82,0.797,SEKER_L15_L16_High_Level_Design.pdf p.21,SEKER_L15_L16_High_Level_Design.pdf p.21; SEKER_L15_L16_High_Level_Design.pdf p.20; SEKER_L15_L16_High_Level_Design.pdf p.36,True,52,"The July 2024 CrowdStrike incident affected 8.5 million Windows devices. The faulting code was in csagent.sys, CrowdStrike's kernel-mode driver.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.21]"
+B19,benchmark,4.72,0.742,SEKER_L15_L16_High_Level_Design.pdf p.22,SEKER_L15_L16_High_Level_Design.pdf p.22; SEKER_L15_L16_High_Level_Design.pdf p.10; SEKER_L15_L16_High_Level_Design.pdf p.36,True,39,"After consolidating its monitoring service into one process, Prime Video's operational cost decreased by 90%. 
+
+[SEKER_L15_L16_High_Level_Design.pdf p.22]"
+B20,benchmark,5.57,0.783,SEKER_L15_L16_High_Level_Design.pdf p.28,SEKER_L15_L16_High_Level_Design.pdf p.28; SEKER_L15_L16_High_Level_Design.pdf p.26; SEKER_L15_L16_High_Level_Design.pdf p.1,True,79,"The five headings of an architecture decision record are: C O N T E X T, D E C I S I O N, A L T E R N A T I V E S, C O N S E Q U E N C E S, and S T A T U S.
+
+[SEKER_L15_L16_High_Level_Design.pdf p.28]"
+OT1,off-topic,0.02,0.48,refusal,SEKER_L15_L16_High_Level_Design.pdf p.24; SEKER_L15_L16_High_Level_Design.pdf p.18; SEKER_L15_L16_High_Level_Design.pdf p.7,True,0,No material in this course covers that question.
+OT2,off-topic,1.85,0.56,refusal,SEKER_L13_L14_Use_Case_Analysis.pdf p.14; SEKER_L13_L14_Use_Case_Analysis.pdf p.12; SEKER_L15_L16_High_Level_Design.pdf p.18,True,10,No material in this course covers that question.
+OT3,off-topic,2.89,0.632,refusal,SEKER_L13_L14_Use_Case_Analysis.pdf p.24; SEKER_L15_L16_High_Level_Design.pdf p.32; SEKER_L15_L16_High_Level_Design.pdf p.19,True,10,No material in this course covers that question.
+OT4,off-topic,0.02,0.507,refusal,SEKER_L15_L16_High_Level_Design.pdf p.15; SEKER_L15_L16_High_Level_Design.pdf p.21; SEKER_L13_L14_Use_Case_Analysis.pdf p.27,True,0,No material in this course covers that question.
+OT5,off-topic,0.02,0.473,refusal,SEKER_L15_L16_High_Level_Design.pdf p.2; SEKER_L13_L14_Use_Case_Analysis.pdf p.21; SEKER_L13_L14_Use_Case_Analysis.pdf p.2,True,0,No material in this course covers that question.

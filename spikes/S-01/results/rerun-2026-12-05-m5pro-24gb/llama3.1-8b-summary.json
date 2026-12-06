@@ -1,0 +1,17 @@
+{
+  "model": "llama3.1:8b",
+  "embed_model": "nomic-embed-text",
+  "machine": "Mac17,9 Apple M5 Pro 24 GB, macOS 27.0",
+  "pages_indexed": 71,
+  "index_seconds": 1.4,
+  "cold_start_seconds": 6.1,
+  "top_k": 3,
+  "threshold": 0.55,
+  "median_seconds": 4.65,
+  "p18_seconds": 5.81,
+  "max_seconds": 6.49,
+  "under_20s": "20/20",
+  "qr01_pass": true,
+  "expected_page_retrieved": "17/20",
+  "off_topic_refused": "5/5"
+}
