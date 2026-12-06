@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from studywise.config import Settings
-from studywise.runtime_gateway import (OllamaGateway, RuntimeUnavailable, STATUS_TIMEOUT_S,
+from studywise.runtime_gateway import (MAX_OUTPUT_TOKENS, OllamaGateway, RuntimeUnavailable, STATUS_TIMEOUT_S,
                                        model_installed)
 
 
@@ -138,12 +138,15 @@ def test_G5_untagged_and_tagged_model_names_match_correctly():
 # --- generate() ---------------------------------------------------------------
 
 def test_G6_generate_sends_configured_model_non_streaming_temperature_zero(gw, ollama):
-    # Oracle: ADR-02 (gateway owns the runtime call), ADR-04 (llama3.2:3b), and repeatable answers for QR-03.
+    # Oracle: ADR-02 (gateway owns the runtime call), ADR-04 (llama3.2:3b), repeatable answers for QR-03, and a cap
+    # on output length so a stuck reply ends rather than looking like FR-15 "runtime down" after the timeout.
     ollama.route("/api/generate", {"response": "Use cases describe actor goals [1]."})
     assert gw.generate("Q?") == "Use cases describe actor goals [1]."
     method, path, body = ollama.requests[-1]
     assert (method, path) == ("POST", "/api/generate")
-    assert body == {"model": "llama3.2:3b", "prompt": "Q?", "stream": False, "options": {"temperature": 0}}
+    assert body == {"model": "llama3.2:3b", "prompt": "Q?", "stream": False,
+                    "options": {"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS}}
+    assert 0 < MAX_OUTPUT_TOKENS <= 2048
 
 
 def test_G7_generate_model_not_pulled_raises_runtime_unavailable(gw, ollama):

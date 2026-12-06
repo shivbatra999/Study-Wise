@@ -28,6 +28,11 @@ RUNTIME_HELP_STEPS = [
 # short timeout instead of the long one used for generating answers.
 STATUS_TIMEOUT_S = 3.0
 
+# Most tokens one generate call may produce. In the P3 check llama3.2:3b, asked for 20 quiz questions in one call,
+# kept generating for over 300 s; without a cap such a call only ends at the request timeout and the student is told
+# the runtime is down. Every normal reply measured (5 quiz questions, about 250-470 tokens) fits well inside this.
+MAX_OUTPUT_TOKENS = 1024
+
 
 @dataclass
 class RuntimeStatus:
@@ -69,7 +74,8 @@ class OllamaGateway(RuntimeGateway):
     """Calls Ollama's HTTP API on 127.0.0.1 (deployment view 6.4), standard library only, as spike S-01 did.
 
       status():   GET  {ollama_url}/api/tags      -> are answer_model and embed_model installed?
-      generate(): POST {ollama_url}/api/generate  {"model", "prompt", "stream": false, "options": {"temperature": 0}}
+      generate(): POST {ollama_url}/api/generate  {"model", "prompt", "stream": false,
+                                                   "options": {"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS}}
       embed():    POST {ollama_url}/api/embed     {"model", "input": [...]}
     Any connection error, timeout, non-200 reply or malformed reply -> RuntimeUnavailable.
     """
@@ -117,7 +123,8 @@ class OllamaGateway(RuntimeGateway):
             "model": self.settings.answer_model,
             "prompt": prompt,
             "stream": False,
-            "options": {"temperature": 0},  # repeatable answers for QR-03 scoring
+            # temperature 0: repeatable answers for QR-03 scoring; num_predict: a stuck reply ends instead of timing out
+            "options": {"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS},
         })
         text = body.get("response")
         if not isinstance(text, str):
