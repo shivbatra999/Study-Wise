@@ -164,6 +164,21 @@ def test_L17_discard_unfinished_removes_only_a_material_not_yet_ready(library):
     assert [m.name for m in library.list_materials(course.id)] == ["Done.pdf"]
 
 
+def test_L22_rename_material_gives_a_replacement_the_real_name(library):
+    # Oracle: FR-18 acceptance, "after confirming, the course lists one 'Lecture 5.pdf'": the replacement, stored
+    # under a temporary name, takes the real name; a name still in use or an unknown id is refused.
+    course = library.create_course("CS 3354")
+    old = library.add_material(course.id, "Lecture 5.pdf", MaterialType.PDF, 30)
+    new = library.add_material(course.id, "importing/Lecture 5.pdf", MaterialType.PDF, 32)
+    with pytest.raises(ValueError, match="already in this course"):
+        library.rename_material(new.id, "Lecture 5.pdf")  # the old one is still there
+    library.db.execute("DELETE FROM material WHERE id = ?", (old.id,))  # stand-in for FR-06 removal
+    library.rename_material(new.id, "Lecture 5.pdf")
+    assert [(m.name, m.page_count) for m in library.list_materials(course.id)] == [("Lecture 5.pdf", 32)]
+    with pytest.raises(ValueError):
+        library.rename_material(4242, "x.pdf")
+
+
 # --- FR-05: survives closing and reopening ---------------------------------------------------
 
 def test_L18_courses_and_materials_survive_restart(tmp_path):

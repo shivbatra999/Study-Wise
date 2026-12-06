@@ -5,6 +5,7 @@ every request validated (FastAPI/pydantic models below).
 
 Error mapping, one place:
   RuntimeUnavailable   -> 503 with the FR-15 message and fix-it steps
+  AlreadyInCourse      -> 409 naming the file, with can_replace (UC-01 A4, FR-18)
   ImportRejected       -> 422 naming the file (FR-03, FR-16)
   EmptyQuestion, InvalidQuizRequest, ValueError -> 400
   NotImplementedError  -> 501 (a feature not built yet; listed in P3 section 2.2)
@@ -20,7 +21,7 @@ from pydantic import BaseModel
 
 from .answer_service import AnswerService
 from .config import Settings, load_settings
-from .ingest import ImportRejected, MaterialIngestor
+from .ingest import AlreadyInCourse, ImportRejected, MaterialIngestor
 from .passage_index import PassageIndex
 from .quiz_service import InvalidQuizRequest, QuizService
 from .runtime_gateway import RUNTIME_HELP_STEPS, OllamaGateway, RuntimeGateway, RuntimeUnavailable
@@ -54,6 +55,7 @@ def create_app(settings: Optional[Settings] = None, gateway: Optional[RuntimeGat
     store = store or LocalStore(settings.db_path)
 
     library = CourseLibrary(store)
+    library.discard_all_unfinished()  # imports cut off by a crash last time (FR-05, QAS-04)
     index = PassageIndex(store, gateway)
     ingestor = MaterialIngestor(library, index)
     answers = AnswerService(index, gateway, settings)
@@ -67,6 +69,12 @@ def create_app(settings: Optional[Settings] = None, gateway: Optional[RuntimeGat
         return JSONResponse(status_code=503, content={
             "error": "The local AI runtime is not running or has no model installed.",
             "steps": RUNTIME_HELP_STEPS})
+
+    @app.exception_handler(AlreadyInCourse)
+    async def _already_in_course(_: Request, exc: AlreadyInCourse):
+        # UC-01 A4 / FR-18: the UI asks the student, then re-sends with replace_existing=true.
+        return JSONResponse(status_code=409, content={"error": exc.reason, "file": exc.file_name,
+                                                      "can_replace": exc.can_replace})
 
     @app.exception_handler(ImportRejected)
     async def _rejected(_: Request, exc: ImportRejected):
