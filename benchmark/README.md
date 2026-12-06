@@ -96,6 +96,8 @@ every answered question, and 3 when the citation repair runs. It is still faster
 - **The 16 GB reference laptop:** no team member has reported running it there yet.
 - **An 8 GB laptop with the app:** untested. S-01 measured an 8 GB MacBook Air with one model call per question. The app
   now makes a second call for every answered question (the ADR-06 relevance check) and sometimes a third (ADR-05 repair),
-  so S-01's 15.1 s says nothing about the app on 8 GB. Running this script there with `llama3.2:3b` (3B only) would settle it.
+  so S-01's 15.1 s says nothing about the app on 8 GB. The 8 GB MacBook Air used for S-01 in P2 is no longer
+  available to the team; Nandhan's MacBook Pro (24 GB) replaced it. Anyone with an 8 GB laptop can settle it by running
+  this script there with `llama3.2:3b` only.
 - **QR-03:** two reviewers must mark each answer in the CSV against `expected_answer` (`docs/benchmark/README.md`).
   "Expected page cited" here is only the citation half of that rule.
