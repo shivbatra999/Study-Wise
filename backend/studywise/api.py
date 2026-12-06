@@ -143,8 +143,19 @@ def create_app(settings: Optional[Settings] = None, gateway: Optional[RuntimeGat
 
     @app.post("/api/quizzes/{quiz_id}/submit")
     def submit(quiz_id: int):
+        # Rows 10a-10c, FR-13 and FR-14: the score, and for every question the correct option with its source.
         result = quizzes.submit(quiz_id)
-        return result.__dict__
+        return {**_quiz_json(quizzes.get_quiz(quiz_id), reveal=True), **result.__dict__}
+
+    @app.get("/api/quizzes/{quiz_id}")
+    def get_quiz(quiz_id: int):
+        # The quiz as the student left it. Correct options and sources only once it is submitted (FR-14, row 10c);
+        # before that they would give the answers away.
+        quiz = quizzes.get_quiz(quiz_id)
+        body = _quiz_json(quiz, reveal=quiz.result is not None)
+        if quiz.result is not None:
+            body.update(quiz.result.__dict__)
+        return body
 
     @app.get("/api/courses/{course_id}/quiz-history")
     def quiz_history(course_id: int):
@@ -158,11 +169,13 @@ def create_app(settings: Optional[Settings] = None, gateway: Optional[RuntimeGat
 
 
 def _quiz_json(quiz, reveal: bool) -> dict:
+    """A quiz for StudyUI. is_correct and the citation appear only when reveal is True (after submitting)."""
     return {
-        "id": quiz.id, "requested_count": quiz.requested_count,
+        "id": quiz.id, "requested_count": quiz.requested_count, "submitted": quiz.result is not None,
         "questions": [{
             "id": q.id, "text": q.text,
-            "options": [{"id": o.id, "text": o.text, **({"is_correct": o.is_correct} if reveal else {})}
+            "options": [{"id": o.id, "text": o.text, "is_chosen": o.is_chosen,
+                         **({"is_correct": o.is_correct} if reveal else {})}
                         for o in q.options],
             **({"citation": q.citation.__dict__} if reveal else {}),
         } for q in quiz.questions],
