@@ -14,11 +14,11 @@ import tempfile
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
-from .answer_service import AnswerService, EmptyQuestion
+from .answer_service import AnswerService
 from .config import Settings, load_settings
 from .ingest import ImportRejected, MaterialIngestor
 from .passage_index import PassageIndex
@@ -119,10 +119,8 @@ def create_app(settings: Optional[Settings] = None, gateway: Optional[RuntimeGat
 
     @app.post("/api/courses/{course_id}/ask")
     def ask(course_id: int, body: AskRequest):
-        try:
-            answer = answers.ask(course_id, body.question)
-        except EmptyQuestion:
-            raise HTTPException(status_code=400, detail="Please type a question.")
+        # A blank question raises EmptyQuestion, a ValueError: 400 {"error": "Please type a question."} (UC-02 A3).
+        answer = answers.ask(course_id, body.question)
         return {"text": answer.text, "no_material": answer.no_material,
                 "citations": [c.__dict__ for c in answer.citations]}
 

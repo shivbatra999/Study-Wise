@@ -16,11 +16,83 @@ Errors: blank question -> EmptyQuestion (UC-02 A3). RuntimeUnavailable is not ca
 it into the FR-15 message (UC-02 A5).
 """
 
-from .domain import Answer
+import re
+from typing import Dict, List
+
+from .domain import Answer, Citation, ScoredPassage
+
+# FR-09: what the student sees instead of an answer. One place, so the API, UI and tests agree.
+NO_MATERIAL_MESSAGE = "No material in this course covers this question."
+
+# Each page is cut to this many characters in a prompt, so three pages and the instructions fit a
+# 3B model's context window (ADR-04). Slides and most textbook pages are well under it.
+PASSAGE_CHAR_LIMIT = 3000
+
+# A citation marker: [2], or several numbers in one bracket, [1, 3].
+_MARKER = re.compile(r"\[\s*(\d+(?:\s*,\s*\d+)*)\s*\]")
 
 
 class EmptyQuestion(ValueError):
     pass
+
+
+def number_passages(passages: List[ScoredPassage]) -> str:
+    """[1]..[k], each with its material name and page, so the model can cite them (rows 4b, 4c)."""
+    return "\n\n".join(f"[{n}] ({p.material_name}, page {p.passage.page})\n{p.passage.text[:PASSAGE_CHAR_LIMIT]}"
+                       for n, p in enumerate(passages, start=1))
+
+
+def relevance_prompt(question: str, passages: List[ScoredPassage]) -> str:
+    """ADR-06 (b), row 4b: a separate yes/no question before any answer is generated."""
+    return ("Below are numbered passages from a student's course materials, and a question.\n\n"
+            f"{number_passages(passages)}\n\n"
+            f"Question: {question}\n\n"
+            "Do these passages contain the information needed to answer the question? "
+            "Reply with only YES or NO.")
+
+
+def answer_prompt(question: str, passages: List[ScoredPassage]) -> str:
+    """Row 4c: an answer built only from the passages sent, citing them with [n] markers (FR-07, FR-08)."""
+    return ("You are a study assistant. Answer the student's question using ONLY the numbered passages "
+            "below. Do not use any other knowledge.\n"
+            "After each sentence, cite the passage or passages it uses with their numbers in square brackets, "
+            "for example [1] or [2][3].\n\n"
+            f"{number_passages(passages)}\n\n"
+            f"Question: {question}\n\n"
+            "Answer:")
+
+
+def says_yes(reply: str) -> bool:
+    """ADR-06: only a clear yes counts. The first word, ignoring case and punctuation around it, must be
+    "yes"; anything else, an empty reply included, is a no."""
+    first = re.match(r"\W*([A-Za-z]+)", reply or "")
+    return bool(first) and first.group(1).lower() == "yes"
+
+
+def keep_valid_citations(text: str, passages: List[ScoredPassage]):
+    """Row 4d, ADR-05: keep only markers naming a passage that was sent (1..k), each passage once, in order of
+    first use. Markers are renumbered to their place in the citation list, so "[1]" in the text is the first
+    citation shown; markers naming no passage are removed. Returns (text, citations)."""
+    k = len(passages)
+    order: Dict[int, int] = {}  # number in the prompt -> number shown to the student
+
+    def renumber(match: re.Match) -> str:
+        kept = []
+        for n in (int(x) for x in match.group(1).split(",")):
+            if 1 <= n <= k:
+                order.setdefault(n, len(order) + 1)
+                if order[n] not in kept:
+                    kept.append(order[n])
+        return "".join(f"[{m}]" for m in kept)
+
+    cleaned = _MARKER.sub(renumber, text)
+    cleaned = re.sub(r"(\[\d+\])(?:[ \t]*\1)+", r"\1", cleaned)  # "[1] [1]" -> "[1]"
+    cleaned = re.sub(r"[ \t]+([.,;:!?])", r"\1", cleaned)  # "word [9]." -> "word ." -> "word."
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+    citations = [Citation(material_name=passages[n - 1].material_name, page=passages[n - 1].passage.page,
+                          passage_id=passages[n - 1].passage.id)
+                 for n, _ in sorted(order.items(), key=lambda item: item[1])]
+    return cleaned, citations
 
 
 class AnswerService:
@@ -30,4 +102,31 @@ class AnswerService:
         self.settings = settings
 
     def ask(self, course_id: int, question: str) -> Answer:
-        raise NotImplementedError("Owner: Lokesh - UC-02")
+        question = (question or "").strip()
+        if not question:  # UC-02 A3
+            raise EmptyQuestion("Please type a question.")
+
+        # 4a: the course's most relevant passages (FR-07: PassageIndex searches this course only).
+        passages = self.index.find_relevant(course_id, question, k=self.settings.top_k)
+
+        # 4b, ADR-06 (a): the cheap gate. Below it, the model is never called.
+        if not passages or max(p.score for p in passages) < self.settings.similarity_gate:
+            return self._no_material(question)
+        # 4b, ADR-06 (b): the relevance check. Anything but a clear yes refuses.
+        if not says_yes(self.gateway.generate(relevance_prompt(question, passages))):
+            return self._no_material(question)
+
+        # 4c: the answer, from these passages only.
+        reply = self.gateway.generate(answer_prompt(question, passages))
+
+        # 4d, ADR-05: keep only citations of passages that were sent; with none left there is no answer.
+        text, citations = keep_valid_citations(reply, passages)
+        if not citations or not text:
+            return self._no_material(question)
+
+        return Answer(question=question, text=text, citations=citations)  # 4e
+
+    @staticmethod
+    def _no_material(question: str) -> Answer:
+        """UC-02 A4, FR-09: say that no material covers the question, and give no answer."""
+        return Answer(question=question, text=NO_MATERIAL_MESSAGE, citations=[], no_material=True)
