@@ -4,25 +4,542 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study-Wise</title>
+<!--
+  StudyUI (P2 6.3). Owner: Lokesh Reddy Penugonda. Screens for UC-01 (import), UC-02 (ask), UC-03 (quiz),
+  the course library (FR-04) and the runtime notice (FR-15, QAS-04).
+  One self-contained page: no build step and nothing loaded from another site, because nothing may
+  leave the device (CON-01). It talks only to LocalApi on the same 127.0.0.1 origin (ADR-01).
+  Every value from the server or the model is inserted as text, never as HTML.
+-->
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
-  .notice { padding: .75rem 1rem; border: 1px solid #c62828; border-radius: 6px; }
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-ink: #fff; --ok: #1d7a46; --ok-bg: #e7f5ec;
+    --bad: #b3261e; --bad-bg: #fdecea; --warn-bg: #fff6dd; --warn-line: #e8c35a;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 860px; margin: 0 auto; padding: .75rem 1rem; display: flex; align-items: baseline; gap: 1rem; }
+  .bar a.brand { font-weight: 700; font-size: 1.2rem; color: var(--ink); text-decoration: none; }
+  .bar .tag { color: var(--muted); font-size: .9rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.5rem; margin: .25rem 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
+  a { color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .875rem; }
+  .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1 1 auto; }
+  button, .button { font: inherit; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); padding: .45rem .9rem; cursor: pointer; }
+  button.secondary { background: var(--panel); color: var(--accent); }
+  button.danger { background: var(--panel); color: var(--bad); border-color: var(--bad); }
+  button:disabled { opacity: .55; cursor: default; }
+  input[type=text], input[type=number], textarea { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  textarea { width: 100%; min-height: 4.5rem; resize: vertical; }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list > li { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+  ul.list > li:first-child { border-top: 0; }
+  .course-link { font-weight: 600; text-decoration: none; }
+  .badge { font-size: .8rem; padding: .1rem .5rem; border-radius: 999px; background: var(--line); color: var(--muted); white-space: nowrap; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+  .tabs a { padding: .5rem .9rem; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; }
+  .tabs a.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .msg { padding: .6rem .8rem; border-radius: 6px; margin: .5rem 0; white-space: pre-wrap; }
+  .msg.error { background: var(--bad-bg); color: var(--bad); }
+  .msg.ok { background: var(--ok-bg); color: var(--ok); }
+  .msg.info { background: var(--warn-bg); }
+  #runtime { display: none; background: var(--warn-bg); border-bottom: 1px solid var(--warn-line); }
+  #runtime.show { display: block; }
+  #runtime .bar { display: block; }
+  #runtime ol { margin: .4rem 0 .6rem 1.2rem; padding: 0; }
+  #runtime code, .steps code { background: rgba(0,0,0,.06); padding: 0 .25rem; border-radius: 4px; }
+  .answer { white-space: pre-wrap; }
+  .citations { margin: .5rem 0 0; padding-left: 1.4rem; }
+  .question { padding: .75rem 0; border-top: 1px solid var(--line); }
+  .question:first-child { border-top: 0; }
+  .question p { margin: 0 0 .4rem; font-weight: 600; }
+  .question label { display: flex; gap: .5rem; align-items: flex-start; padding: .2rem 0; }
+  .option-correct { color: var(--ok); font-weight: 600; }
+  .option-wrong { color: var(--bad); text-decoration: line-through; }
+  .score { font-size: 2rem; font-weight: 700; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
-<h1>Study-Wise</h1>
-<p>Placeholder page. Owner: Lokesh (StudyUI). Screens to build: courses (step 0), import (UC-01),
-ask (UC-02), quiz (UC-03), and the runtime-down notice (FR-15).</p>
-<div id="runtime"></div>
+<header>
+  <div class="bar"><a class="brand" href="#/">Study-Wise</a><span class="tag">Private study assistant. Your files never leave this computer.</span></div>
+</header>
+<!-- FR-15 / QAS-04: shown whenever the local AI runtime is not ready. -->
+<div id="runtime" role="alert"></div>
+<main id="app" aria-live="polite"></main>
+
 <script>
-  // FR-15: show the runtime notice from /api/runtime-status.
-  fetch('/api/runtime-status').then(r => r.json()).then(s => {
-    if (!s.available) {
-      const box = document.getElementById('runtime');
-      box.className = 'notice';
-      box.textContent = 'The local AI runtime is not running: ' + s.steps.join(' ');
+"use strict";
+
+// ---------------------------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------------------------
+
+/** Build an element. Children are nodes or strings; strings are always inserted as text (no HTML). */
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+function msg(kind, text) { return h("div", { class: "msg " + kind, role: kind === "error" ? "alert" : "status" }, text); }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function sizeLabel(m) { return m.type === "pptx" ? plural(m.page_count, "slide", "slides") : plural(m.page_count, "page", "pages"); }
+
+/** "Lecture 5.pdf, p. 4", or "Deck.pptx, slide 4" when the material is a PowerPoint (FR-08, FR-14). */
+function citationLabel(c, materials) {
+  const m = (materials || []).find(x => x.name === c.material_name);
+  return c.material_name + (m && m.type === "pptx" ? ", slide " : ", p. ") + c.page;
+}
+
+class ApiError extends Error {
+  constructor(status, message, body) { super(message); this.status = status; this.body = body; }
+}
+
+/** Turn any error body from LocalApi into one sentence the student can read. */
+function errorText(status, body) {
+  if (status === 501) return "This feature isn't available yet.";
+  if (status === 503) return (body && body.error) || "The local AI runtime is not running.";
+  if (body && typeof body.error === "string") return body.file && !body.error.includes(body.file) ? body.file + ": " + body.error : body.error;
+  if (body && Array.isArray(body.detail)) return "Please check what you entered: " + body.detail.map(d => d.msg).join("; ");
+  if (body && typeof body.detail === "string") return body.detail;
+  return "Something went wrong (error " + status + ").";
+}
+
+/** Call LocalApi. Every failure becomes an ApiError whose message is shown to the student. */
+async function api(method, url, body, opts = {}) {
+  const init = { method, signal: opts.signal, headers: {} };
+  if (body instanceof FormData) init.body = body;
+  else if (body !== undefined) { init.body = JSON.stringify(body); init.headers["Content-Type"] = "application/json"; }
+  let res;
+  try { res = await fetch(url, init); }
+  catch (e) {
+    if (e.name === "AbortError") throw e;
+    // P2 6.4: if the browser-to-backend path is cut, say so (the backend is not running).
+    throw new ApiError(0, "Study-Wise's backend is not running. Start it again with: cd backend && python -m studywise");
+  }
+  if (res.status === 204) return null;
+  let data = null;
+  try { data = await res.json(); } catch (_) { data = null; }
+  if (!res.ok) {
+    if (res.status === 503 && data && data.steps) showRuntime({ available: false, message: data.error, steps: data.steps });
+    throw new ApiError(res.status, errorText(res.status, data), data);
+  }
+  return data;
+}
+
+// ---------------------------------------------------------------------------------------------
+// FR-15 / QAS-04: the runtime notice
+// ---------------------------------------------------------------------------------------------
+
+const runtimeBox = document.getElementById("runtime");
+
+function showRuntime(s) {
+  runtimeBox.replaceChildren();
+  if (!s || s.available) { runtimeBox.classList.remove("show"); return; }
+  const missing = (s.missing_models || []).length ? " Missing: " + s.missing_models.join(", ") + "." : "";
+  runtimeBox.append(h("div", { class: "bar" },
+    h("strong", {}, "The local AI runtime is not ready, so questions and quizzes can't be answered right now."),
+    h("div", { class: "small" }, (s.message ? s.message.replace(/\.?$/, ".") : "") + missing),
+    h("div", { class: "small" }, "To fix it:"),
+    h("ol", { class: "small steps" }, (s.steps || []).map(step => h("li", {}, step))),
+    h("button", { class: "secondary", onclick: checkRuntime }, "Check again")));
+  runtimeBox.classList.add("show");
+}
+
+async function checkRuntime() {
+  try { showRuntime(await api("GET", "/api/runtime-status")); }
+  catch (e) { if (e.status === 0) showRuntime({ available: false, message: e.message, steps: [] }); }
+  // 501 (status check not built yet) or other errors: leave the notice as it is.
+}
+
+// ---------------------------------------------------------------------------------------------
+// Routing: #/ (courses), #/course/<id>/<materials|ask|quiz>
+// ---------------------------------------------------------------------------------------------
+
+const app = document.getElementById("app");
+let current = { courseId: null, course: null, materials: [] };
+let quizState = null;     // the quiz being taken (UC-03 steps 6 to 10)
+let askController = null; // lets the student cancel a long answer (UC-02 A6)
+
+function route() {
+  if (askController) { askController.abort(); askController = null; }
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  if (parts[0] === "course" && /^\d+$/.test(parts[1] || "")) {
+    const tab = ["materials", "ask", "quiz"].includes(parts[2]) ? parts[2] : "materials";
+    return showCourse(Number(parts[1]), tab);
+  }
+  return showCourses();
+}
+window.addEventListener("hashchange", route);
+
+// ---------------------------------------------------------------------------------------------
+// Step (0): courses, with FR-04 create
+// ---------------------------------------------------------------------------------------------
+
+async function showCourses() {
+  quizState = null;
+  const status = h("div");
+  const list = h("div", { class: "panel" }, h("span", { class: "muted" }, "Loading courses…"));
+  const nameInput = h("input", { type: "text", id: "course-name", placeholder: "e.g. CS 3354", maxlength: "200", class: "grow" });
+  const form = h("form", { class: "panel row", onsubmit: async (e) => {
+      e.preventDefault();
+      status.replaceChildren();
+      const name = nameInput.value.trim();
+      if (!name) { status.append(msg("error", "Please type a name for the course.")); return; }
+      try {
+        const c = await api("POST", "/api/courses", { name });
+        location.hash = "#/course/" + c.id + "/materials";
+      } catch (err) { status.append(msg("error", err.message)); }
+    } },
+    h("label", { for: "course-name" }, "New course"), nameInput, h("button", { type: "submit" }, "Create course"));
+
+  app.replaceChildren(h("h1", {}, "Your courses"), list, h("h2", {}, "Create a course"), form, status);
+  try {
+    const courses = await api("GET", "/api/courses");
+    if (!courses.length) {
+      // UC-02/UC-03 A1: no courses yet; offer to create one.
+      list.replaceChildren(h("p", {}, "You have no courses yet. Create one below, then import your PDFs and slides into it."));
+      nameInput.focus();
+      return;
     }
-  }).catch(() => {});
+    list.replaceChildren(h("ul", { class: "list" }, courses.map(c => h("li", {},
+      h("a", { class: "course-link grow", href: "#/course/" + c.id + "/materials" }, c.name),
+      h("span", { class: "badge" }, plural(c.material_count, "material", "materials"))))));
+  } catch (err) { list.replaceChildren(msg("error", err.message)); }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Steps (1)-(2): one course, with tabs
+// ---------------------------------------------------------------------------------------------
+
+async function loadCourse(courseId) {
+  const courses = await api("GET", "/api/courses");
+  const course = courses.find(c => c.id === courseId);
+  if (!course) throw new ApiError(404, "That course no longer exists.");
+  const materials = await api("GET", "/api/courses/" + courseId + "/materials");
+  current = { courseId, course, materials };
+}
+
+async function showCourse(courseId, tab) {
+  if (tab !== "quiz" || (quizState && quizState.courseId !== courseId)) quizState = null;
+  app.replaceChildren(h("p", { class: "muted" }, "Loading…"));
+  try { await loadCourse(courseId); }
+  catch (err) { app.replaceChildren(h("p", {}, h("a", { href: "#/" }, "← All courses")), msg("error", err.message)); return; }
+
+  const link = (t, label) => h("a", { href: "#/course/" + courseId + "/" + t, class: t === tab ? "on" : "", "aria-current": t === tab ? "page" : null }, label);
+  const body = h("div");
+  app.replaceChildren(
+    h("p", { class: "small" }, h("a", { href: "#/" }, "← All courses")),
+    h("h1", {}, current.course.name),
+    h("nav", { class: "tabs", "aria-label": "Course sections" }, link("materials", "Materials"), link("ask", "Ask a question"), link("quiz", "Practice quiz")),
+    body);
+  if (tab === "ask") renderAsk(body);
+  else if (tab === "quiz") renderQuiz(body);
+  else renderMaterials(body);
+}
+
+function noMaterialsNotice() {
+  // UC-02/UC-03 A2: the course has no materials; offer to import some.
+  return h("div", { class: "panel" }, "This course has no materials yet. ",
+    h("a", { href: "#/course/" + current.courseId + "/materials" }, "Import your PDFs or PowerPoint slides"), " first.");
+}
+
+// ---------------------------------------------------------------------------------------------
+// UC-01: materials and import (FR-01, FR-02, FR-03, FR-16, FR-18); FR-06 remove
+// ---------------------------------------------------------------------------------------------
+
+function renderMaterials(body) {
+  const results = h("div");
+  const listBox = h("div", { class: "panel" });
+
+  function drawList() {
+    const ms = current.materials;
+    if (!ms.length) { listBox.replaceChildren(h("p", { class: "muted" }, "No materials yet. Import a PDF or PowerPoint file below.")); return; }
+    listBox.replaceChildren(h("ul", { class: "list" }, ms.map(m => h("li", {},
+      h("span", { class: "grow" }, m.name),
+      h("span", { class: "muted small" }, sizeLabel(m)),
+      h("span", { class: "badge" + (m.ready ? " ok" : "") }, m.ready ? "Ready for questions" : "Not ready"),
+      h("button", { class: "danger", "aria-label": "Remove " + m.name, onclick: () => removeMaterial(m) }, "Remove")))));
+  }
+
+  async function refresh() {
+    try { await loadCourse(current.courseId); drawList(); }
+    catch (err) { results.append(msg("error", err.message)); }
+  }
+
+  async function removeMaterial(m) {
+    if (!confirm('Remove "' + m.name + '" from this course? Its pages will no longer be used in answers or quizzes.')) return;
+    try {
+      await api("DELETE", "/api/materials/" + m.id);
+      results.replaceChildren(msg("ok", m.name + " was removed."));
+      await refresh();
+    } catch (err) { results.replaceChildren(msg("error", err.message)); }
+  }
+
+  async function importOne(file, replace) {
+    const form = new FormData();
+    form.append("file", file, file.name);
+    form.append("replace_existing", replace ? "true" : "false");
+    return api("POST", "/api/courses/" + current.courseId + "/materials", form);
+  }
+
+  const fileInput = h("input", { type: "file", id: "file-input", multiple: true, accept: ".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+  const importButton = h("button", { type: "submit" }, "Import");
+  const form = h("form", { class: "panel", onsubmit: async (e) => {
+      e.preventDefault();
+      const files = Array.from(fileInput.files || []);
+      results.replaceChildren();
+      if (!files.length) { results.append(msg("info", "Choose one or more PDF or PowerPoint files first.")); return; }  // UC-01 A5
+      importButton.disabled = fileInput.disabled = true;
+      // UC-01 step (5)-(6): each file in turn; a rejected file does not stop the others (A2, A3).
+      for (const file of files) {
+        const line = msg("info", "Importing " + file.name + "… large files can take a minute.");
+        results.append(line);
+        try {
+          let r;
+          try { r = await importOne(file, false); }
+          catch (err) {
+            // UC-01 A4 / FR-18: same name already in the course: ask, then replace only on yes.
+            if (!(err.status === 409 && err.body && err.body.can_replace)) throw err;
+            if (!confirm('"' + file.name + '" is already in this course. Replace it with the file you chose?')) {
+              line.replaceWith(msg("info", file.name + " was skipped; the copy already in the course is unchanged."));
+              continue;
+            }
+            r = await importOne(file, true);
+          }
+          const m = r && r.material;
+          line.replaceWith(msg("ok", (r && r.replaced ? "Replaced " : "Imported ") + file.name + (m ? " (" + sizeLabel(m) + "), ready for questions." : ".")));
+        } catch (err) {
+          line.replaceWith(msg("error", err.message.includes(file.name) ? err.message : file.name + ": " + err.message));
+        }
+        await refresh();
+      }
+      importButton.disabled = fileInput.disabled = false;
+      fileInput.value = "";
+    } },
+    h("h2", { style: "margin-top:0" }, "Import materials"),
+    h("p", { class: "small muted" }, "PDF and PowerPoint (.pptx) files. They are read on this computer and copied into Study-Wise; your original files are not changed."),
+    h("div", { class: "row" }, h("label", { for: "file-input", class: "visually-hidden" }, "Files to import"), fileInput, importButton));
+
+  body.replaceChildren(h("h2", {}, "Materials"), listBox, form, results);
+  drawList();
+}
+
+// ---------------------------------------------------------------------------------------------
+// UC-02: ask a question (FR-07, FR-08, FR-09, FR-15)
+// ---------------------------------------------------------------------------------------------
+
+function renderAsk(body) {
+  if (!current.materials.length) { body.replaceChildren(noMaterialsNotice()); return; }
+  const out = h("div");
+  const box = h("textarea", { id: "question", placeholder: "e.g. What are the five headings of an architecture decision record?" });
+  const askButton = h("button", { type: "submit" }, "Ask");
+  const cancelButton = h("button", { type: "button", class: "secondary", hidden: true, onclick: () => askController && askController.abort() }, "Cancel");
+
+  const form = h("form", { class: "panel", onsubmit: async (e) => {
+      e.preventDefault();
+      out.replaceChildren();
+      const question = box.value.trim();
+      if (!question) { out.append(msg("error", "Please type a question.")); box.focus(); return; }  // UC-02 A3
+      askButton.disabled = true;
+      const working = msg("info", "Looking through your materials…");
+      out.append(working);
+      const controller = new AbortController();
+      askController = controller;
+      // UC-02 A6: after 60 seconds, say it is still working and offer to cancel.
+      const slow = setTimeout(() => { working.textContent = "Still working. The local model can be slow on some laptops."; cancelButton.hidden = false; }, 60000);
+      try {
+        const a = await api("POST", "/api/courses/" + current.courseId + "/ask", { question }, { signal: controller.signal });
+        out.replaceChildren(renderAnswer(question, a));
+      } catch (err) {
+        if (err.name === "AbortError") out.replaceChildren(msg("info", "Cancelled. No answer was shown."));
+        else out.replaceChildren(msg("error", err.message));
+      } finally {
+        clearTimeout(slow);
+        if (askController === controller) askController = null;
+        askButton.disabled = false; cancelButton.hidden = true;
+      }
+    } },
+    h("label", { for: "question" }, h("strong", {}, "Ask about " + current.course.name)),
+    h("p", { class: "small muted", style: "margin:.25rem 0 .5rem" }, "Answers come only from this course's materials (" + plural(current.materials.length, "file", "files") + ") and say which page they used."),
+    box, h("div", { class: "row", style: "margin-top:.5rem" }, askButton, cancelButton));
+  box.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit(); });
+  body.replaceChildren(form, out);
+  box.focus();
+}
+
+function renderAnswer(question, a) {
+  if (a.no_material) {
+    // FR-09 / UC-02 A4: no answer, only the statement.
+    return h("div", { class: "panel" }, h("p", { class: "muted small", style: "margin-top:0" }, "Q: " + question),
+      msg("info", a.text || "No material in this course covers this question."));
+  }
+  return h("div", { class: "panel" },
+    h("p", { class: "muted small", style: "margin-top:0" }, "Q: " + question),
+    h("div", { class: "answer" }, a.text),
+    h("h2", {}, "Sources"),
+    h("ol", { class: "citations" }, (a.citations || []).map(c => h("li", {}, citationLabel(c, current.materials)))));
+}
+
+// ---------------------------------------------------------------------------------------------
+// UC-03: practice quiz (FR-10, FR-12, FR-13, FR-14, FR-17)
+// ---------------------------------------------------------------------------------------------
+
+function renderQuiz(body) {
+  if (!current.materials.length) { body.replaceChildren(noMaterialsNotice()); return; }
+  if (quizState && quizState.courseId === current.courseId) { drawQuiz(body); return; }
+
+  const out = h("div");
+  // Step (2): every material chosen by default.
+  const boxes = current.materials.map(m => h("input", { type: "checkbox", value: String(m.id), checked: true, id: "mat-" + m.id }));
+  const count = h("input", { type: "number", id: "quiz-count", min: "1", max: "20", value: "5", style: "width:5rem" });
+  const go = h("button", { type: "submit" }, "Make quiz");
+
+  const form = h("form", { class: "panel", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      out.replaceChildren();
+      const ids = boxes.filter(b => b.checked).map(b => Number(b.value));
+      const n = Number(count.value);
+      if (!ids.length) { out.append(msg("error", "Choose at least one material.")); return; }                                  // A3
+      if (!Number.isInteger(n) || n < 1 || n > 20) { out.append(msg("error", "Choose a number of questions from 1 to 20.")); return; } // A4
+      go.disabled = true;
+      out.append(msg("info", "Writing " + plural(n, "question", "questions") + " from your materials… this can take a minute."));
+      try {
+        const quiz = await api("POST", "/api/courses/" + current.courseId + "/quizzes", { material_ids: ids, count: n });
+        quizState = { courseId: current.courseId, quiz, chosen: {}, result: null, revealed: null };
+        drawQuiz(body);
+      } catch (err) { out.replaceChildren(msg("error", err.message)); go.disabled = false; }
+    } },
+    h("h2", { style: "margin-top:0" }, "Choose materials"),
+    h("div", {}, current.materials.map((m, i) => h("label", { for: "mat-" + m.id, style: "display:flex;gap:.5rem;padding:.15rem 0" }, boxes[i], m.name + " (" + sizeLabel(m) + ")"))),
+    h("h2", {}, "Format and length"),
+    h("div", { class: "row" },
+      h("label", {}, h("input", { type: "radio", name: "fmt", checked: true }), " Multiple choice"),
+      h("label", { class: "muted", title: "Short-answer quizzes are not part of this version" }, h("input", { type: "radio", name: "fmt", disabled: true }), " Short answer (not available yet)")),
+    h("div", { class: "row", style: "margin-top:.5rem" }, h("label", { for: "quiz-count" }, "Number of questions (1 to 20)"), count),
+    h("div", { style: "margin-top:.75rem" }, go));
+
+  const history = h("div");
+  body.replaceChildren(form, out, h("h2", {}, "Past quizzes"), history);
+  drawHistory(history);
+}
+
+async function drawHistory(box) {
+  // FR-17: earlier quizzes for this course (Pranab's part; may not be built yet).
+  box.replaceChildren(h("p", { class: "muted small" }, "Loading…"));
+  try {
+    const records = await api("GET", "/api/courses/" + current.courseId + "/quiz-history");
+    if (!records || !records.length) { box.replaceChildren(h("p", { class: "muted small" }, "No quizzes taken in this course yet.")); return; }
+    box.replaceChildren(h("ul", { class: "list panel" }, records.map(r => h("li", {},
+      h("span", { class: "grow" }, r.taken_at ? new Date(r.taken_at).toLocaleString() : "Quiz"),
+      h("strong", {}, r.number_correct + " / " + r.total)))));
+  } catch (err) { box.replaceChildren(h("p", { class: "muted small" }, "Past quizzes: " + err.message)); }
+}
+
+function drawQuiz(body) {
+  const s = quizState;
+  const q = s.quiz;
+  const top = h("div");
+  if (q.questions.length < q.requested_count) {
+    // UC-03 A7 / ADR-05: fewer questions than asked; say the actual number.
+    top.append(msg("info", "You asked for " + q.requested_count + " questions; " + plural(q.questions.length, "usable question was", "usable questions were") + " made from these materials."));
+  }
+  if (!q.questions.length) {
+    body.replaceChildren(top, h("button", { onclick: () => { quizState = null; renderQuiz(body); } }, "Try again"));
+    return;
+  }
+
+  const revealed = s.revealed; // questions with is_correct and citation, after submitting (FR-14)
+  const done = !!s.result;
+  const status = h("div");
+
+  const qs = q.questions.map((question, i) => {
+    const shown = revealed ? (revealed.find(r => r.id === question.id) || question) : question;
+    return h("fieldset", { class: "question", style: "border:0;margin:0;padding-left:0;padding-right:0" },
+      h("legend", { style: "font-weight:600;padding:0" }, (i + 1) + ". " + question.text),
+      shown.options.map(o => {
+        const chosen = s.chosen[question.id] === o.id;
+        const radio = h("input", { type: "radio", name: "q" + question.id, value: String(o.id), checked: chosen, disabled: done,
+          onchange: async () => {
+            // Steps (7)-(8): record the choice.
+            s.chosen[question.id] = o.id;
+            try { await api("POST", "/api/quizzes/" + q.id + "/choices", { question_id: question.id, option_id: o.id }); }
+            catch (err) { status.replaceChildren(msg("error", err.message)); }
+          } });
+        // Only mark right and wrong once the correct options are known (FR-14); never guess.
+        let cls = "";
+        if (done && o.is_correct === true) cls = "option-correct";
+        else if (done && chosen && o.is_correct === false) cls = "option-wrong";
+        return h("label", { class: cls }, radio, h("span", {}, o.text, done && o.is_correct === true ? "  ✓ correct" : "", done && chosen && o.is_correct === false ? "  (your choice)" : ""));
+      }),
+      done && shown.citation ? h("div", { class: "small muted" }, "Source: " + citationLabel(shown.citation, current.materials)) : null,
+      done && !s.chosen[question.id] ? h("div", { class: "small", style: "color:var(--bad)" }, "Not answered (counted as incorrect).") : null);
+  });
+
+  const submit = h("button", { onclick: async () => {
+      status.replaceChildren();
+      const missing = q.questions.map((x, i) => s.chosen[x.id] ? null : i + 1).filter(Boolean);
+      // UC-03 A8: list the unanswered questions; the student may answer them or submit anyway.
+      if (missing.length && !confirm("Not answered yet: question" + (missing.length > 1 ? "s " : " ") + missing.join(", ") + ".\nUnanswered questions count as incorrect. Submit anyway?")) return;
+      submit.disabled = true;
+      try {
+        const r = await api("POST", "/api/quizzes/" + q.id + "/submit");
+        s.result = { number_correct: r.number_correct, total: r.total };
+        s.revealed = r.questions || null;
+        if (!s.revealed) {  // older API: fetch the quiz with its answers revealed (FR-14)
+          try { s.revealed = (await api("GET", "/api/quizzes/" + q.id)).questions; } catch (_) { s.revealed = null; }
+        }
+        drawQuiz(body);
+        window.scrollTo(0, 0);
+      } catch (err) { status.replaceChildren(msg("error", err.message)); submit.disabled = false; }
+    } }, "Submit quiz");
+
+  const discard = h("button", { class: "secondary", onclick: () => {
+      // UC-03 A9: abandon the quiz; no score is shown.
+      if (!confirm("Discard this quiz? Your answers will not be scored.")) return;
+      quizState = null;
+      renderQuiz(body);
+      body.prepend(msg("info", "The quiz was discarded."));
+    } }, "Discard quiz");
+
+  const newQuiz = h("button", { onclick: () => { quizState = null; renderQuiz(body); } }, "New quiz");
+
+  const header = done
+    ? h("div", { class: "panel" }, h("div", { class: "muted small" }, "Your score"),
+        h("div", { class: "score", "aria-label": s.result.number_correct + " out of " + s.result.total }, s.result.number_correct + " / " + s.result.total),
+        revealed ? null : msg("info", "The correct answers can't be shown yet."))
+    : null;
+
+  body.replaceChildren(top, header || "", h("div", { class: "panel" }, qs), status,
+    h("div", { class: "row" }, done ? newQuiz : [submit, discard]));
+}
+
+// ---------------------------------------------------------------------------------------------
+
+checkRuntime();
+setInterval(checkRuntime, 15000);  // QAS-04: the notice appears soon after the runtime stops
+route();
 </script>
 </body>
 </html>
