@@ -24,7 +24,7 @@ citations. Lokesh repeats the run on his own course PDF before the benchmark; ad
 | Server bound to loopback only | ADR-01, QAS-03 | `lsof` on the server process after the session shows one socket: `127.0.0.1:8765 (LISTEN)`. A single snapshot, not a capture; QAS-03's 30-minute Wireshark run is still to do |
 | Step (0) with no courses, create "CS 3354" | UC-01 A1, FR-04 | "You have no courses yet…", then the course opens on its Materials tab |
 | Import the 33-page PDF through the file input | UC-01 (5)-(6), FR-01, QR-02 | Listed as "33 pages, Ready for questions" in **4.0 s** (QR-02 allows 90 s for 50 pages) |
-| Import the same file again | UC-01 A4, FR-18 | Asked to replace; on yes, "a file with this name is already in this course" (replacement is not available until FR-18's rule and FR-06 are built; see defect 5) |
+| Import the same file again | UC-01 A4, FR-18 | Asked to replace; on yes, "a file with this name is already in this course" (replacement waits on FR-18's rule; see defect 5) |
 | "What is the default answer model, and why was the 8B model rejected?" | UC-02, FR-07, FR-08, QR-01 | Correct: 3B model; the 8B model took 486 s to load and froze the laptop. Cites **p. 3 and p. 27**. **11.6 s** |
 | "What does LocalApi bind to, and why?" | UC-02, FR-08 | Binds to 127.0.0.1, cites **p. 21**, 1.5 s; but the reason given is wrong (defect 2) |
 | "Who won the 2022 World Cup?" | FR-09, ADR-06 | "No material in this course covers this question." (refused at the gate, no model call) |
@@ -58,7 +58,7 @@ citations. Lokesh repeats the run on his own course PDF before the benchmark; ad
    "What is the name of the external system that executes the local LLM runtime?", expects "Ollama runtime", while
    P2 names external systems by role. The QR-04 review of 30 questions will measure how often this happens.
 5. **Not built yet, shown as such.** Replacing a file on re-import (FR-18: `text_cleanup.should_replace` still says
-   no, and `remove_material` is a stub), removing a material (FR-06: "This feature isn't available yet."), quiz
+   no; once it says yes, #57 swaps the copies in one transaction), removing a material (FR-06: "This feature isn't available yet."), quiz
    history (FR-17: the same message), and PowerPoint import (FR-02: "PowerPoint import is not available yet").
 6. **20-question quizzes are slow and come back short (UC-03 A7).** Measured by Nandhan on #48: one call for 20
    questions never finished in 300 s, so QuizService asks 5 per call; 20 asked gave 14 usable questions in 43 s.
