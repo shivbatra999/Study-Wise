@@ -144,7 +144,10 @@ def test_A10_answer_prompt_numbers_passages_and_asks_for_markers(make, gateway):
     for n, p in enumerate(THREE, start=1):
         assert f"[{n}] ({p.material_name}, page {p.passage.page})\n{p.passage.text}" in prompt
     assert "[4]" not in prompt
-    assert "ONLY the numbered passages" in prompt and "square brackets" in prompt
+    assert "using only the numbered passages" in prompt
+    assert "square brackets: [1], [2], [3]." in prompt and "Put nothing else in square brackets" in prompt
+    # The rules come after the passages and the question (P3 check: a 3B model follows the last instructions).
+    assert prompt.index("Question:") < prompt.index("Rules:") < prompt.index("Answer:")
 
 
 def test_A11_long_page_is_cut_in_the_prompt(settings, gateway):
@@ -177,12 +180,48 @@ def test_A13_only_markers_1_to_k_are_citations(marker, kept):
     assert bool(citations) is kept
 
 
-def test_A14_answer_without_a_valid_citation_is_no_material(make, gateway):
-    # Oracle: ADR-05 / row 4d, "none left -> no_material"; FR-08 "display with every answer" a citation.
+def test_A14_answer_without_a_valid_citation_is_no_material_after_one_repair(make, gateway):
+    # Oracle: ADR-05 (c) / row 4d: an answer citation must name a passage that was sent; output that fails the check
+    # is "regenerated once, then dropped"; FR-08 "display with every answer" a citation. So: one repair call, and if
+    # that also has no valid citation, no_material.
     for reply in ("Coupling is dependence [4].", "Coupling is dependence between modules.", "[0]"):
         service, _ = make()
-        gateway.queue("YES", reply)
+        gateway.prompts.clear()
+        gateway.queue("YES", reply, "Still no citation [ADR-02].")
         assert service.ask(1, "What is coupling?").no_material
+        assert len(gateway.prompts) == 3  # relevance, answer, one repair; never a fourth call
+
+
+def test_A14b_repair_call_adds_citations_to_an_uncited_answer(make, gateway):
+    # Oracle: ADR-05 (c), failing output is "regenerated once"; FR-08: the repaired answer is shown with its file and
+    # page. The repair prompt carries the same numbered passages and the uncited answer.
+    service, _ = make()
+    gateway.queue("YES", "Coupling is dependence between modules. [QAS-04]",
+                  "Coupling is dependence between modules [3].")
+    answer = service.ask(1, "What is coupling?")
+    assert not answer.no_material
+    assert answer.text == "Coupling is dependence between modules [1]."
+    assert answer.citations == [Citation("Lecture 6.pdf", 2, 13)]
+    repair = gateway.prompts[2]
+    assert "Coupling is dependence between modules. [QAS-04]" in repair
+    assert "[3] (Lecture 6.pdf, page 2)" in repair and "[1], [2], [3]" in repair
+
+
+def test_A14c_no_repair_call_when_the_answer_is_already_cited(make, gateway):
+    # Oracle: ADR-05 (c) regenerates only output that fails the check; QAS-01's 20 s budget (ADR-06 consequences) means
+    # no extra call when it passes.
+    service, _ = make()
+    gateway.queue("YES", "An actor and a goal [1].")
+    service.ask(1, "What does a use case name?")
+    assert len(gateway.prompts) == 2
+
+
+def test_A14d_empty_answer_is_not_repaired(make, gateway):
+    # Oracle: ADR-05 / FR-09: an empty reply has nothing to cite, so it is the no-material statement without a repair.
+    service, _ = make()
+    gateway.queue("YES", "   ")
+    assert service.ask(1, "q?").no_material
+    assert len(gateway.prompts) == 2
 
 
 def test_A15_repeated_and_grouped_markers_give_each_passage_once(make, gateway):

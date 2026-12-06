@@ -51,15 +51,40 @@ def relevance_prompt(question: str, passages: List[ScoredPassage]) -> str:
             "Reply with only YES or NO.")
 
 
+def _marker_list(passages: List[ScoredPassage]) -> str:
+    return ", ".join(f"[{n}]" for n in range(1, len(passages) + 1))  # "[1], [2], [3]"
+
+
 def answer_prompt(question: str, passages: List[ScoredPassage]) -> str:
-    """Row 4c: an answer built only from the passages sent, citing them with [n] markers (FR-07, FR-08)."""
-    return ("You are a study assistant. Answer the student's question using ONLY the numbered passages "
-            "below. Do not use any other knowledge.\n"
-            "After each sentence, cite the passage or passages it uses with their numbers in square brackets, "
-            "for example [1] or [2][3].\n\n"
-            f"{number_passages(passages)}\n\n"
+    """Row 4c: an answer built only from the passages sent, citing them with [n] markers (FR-07, FR-08).
+
+    The rules come after the passages and the question, with a one-line example of the format, and say that
+    nothing else goes in brackets. On llama3.2:3b the first version (rules before the passages) kept a valid
+    citation in 3 of 8 on-topic answers about the P2 document, which is full of bracketed IDs such as [ADR-02];
+    this one kept 5 of 8 (P3 check, 5 Dec)."""
+    return ("You are a study assistant. Answer the student's question using only the numbered passages below. "
+            "Do not use any other knowledge.\n\n"
+            f"Passages:\n{number_passages(passages)}\n\n"
             f"Question: {question}\n\n"
+            "Rules:\n"
+            "- Use only facts from the passages. Answer in 1 to 4 sentences.\n"
+            f"- End every sentence with the number of the passage it comes from, in square brackets: "
+            f"{_marker_list(passages)}.\n"
+            "- Put nothing else in square brackets. Never write labels such as ADR-02 or FR-15 in brackets.\n\n"
+            "Example of the format: The module stores the data [2]. It is reached through one interface [1][3].\n\n"
             "Answer:")
+
+
+def citation_repair_prompt(answer: str, passages: List[ScoredPassage]) -> str:
+    """Row 4d, ADR-05 (c) "regenerated once": when an answer keeps no valid citation, the model is asked once to
+    add them. Sentences no passage supports are to be removed. In the P3 check this brought on-topic answers
+    with a valid citation from 5 of 8 to 8 of 8, at about 4 to 6 s for the extra call."""
+    return ("Below are numbered passages and an answer that was written from them.\n\n"
+            f"Passages:\n{number_passages(passages)}\n\n"
+            f"Answer:\n{answer.strip()}\n\n"
+            "Rewrite the answer with the same wording, and end each sentence with the number of the passage that "
+            f"supports it: {_marker_list(passages)}. Remove any sentence that no passage supports. "
+            "Put nothing else in square brackets. Reply with only the rewritten answer.")
 
 
 def says_yes(reply: str) -> bool:
@@ -119,8 +144,12 @@ class AnswerService:
         # 4c: the answer, from these passages only.
         reply = self.gateway.generate(answer_prompt(question, passages))
 
-        # 4d, ADR-05: keep only citations of passages that were sent; with none left there is no answer.
+        # 4d, ADR-05: keep only citations of passages that were sent. With none left, ask once for them to be
+        # added (ADR-05 (c), "regenerated once"); still none means there is no answer to show.
         text, citations = keep_valid_citations(reply, passages)
+        if not citations and reply.strip():
+            text, citations = keep_valid_citations(
+                self.gateway.generate(citation_repair_prompt(reply, passages)), passages)
         if not citations or not text:
             return self._no_material(question)
 
