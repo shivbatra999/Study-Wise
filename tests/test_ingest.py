@@ -145,9 +145,11 @@ def test_N11_same_name_without_confirmation_is_skipped_and_ui_may_ask(env, fixtu
     assert len(env["library"].list_materials(env["course"])) == 1
 
 
-def test_N12_confirmed_but_replace_rule_says_no(env, fixtures_dir):
-    # Oracle: FR-18 delegates the decision to text_cleanup.should_replace (Shivansh); while it says no, a confirmed
-    # re-import is still skipped and the UI is told asking again will not help (can_replace False).
+def test_N12_confirmed_but_replace_rule_says_no(env, fixtures_dir, monkeypatch):
+    # Oracle: FR-18 delegates the decision to text_cleanup.should_replace (Shivansh); when it says no, a confirmed
+    # re-import is still skipped and the UI is told asking again will not help (can_replace False). The rule is
+    # replaced here so this test keeps checking ingest, not the rule, once Shivansh's version lands.
+    monkeypatch.setattr(text_cleanup, "should_replace", lambda old, new, confirmed: False)
     env["ingestor"].ingest(env["course"], fixtures_dir / "three-pages.pdf")
     with pytest.raises(AlreadyInCourse) as err:
         env["ingestor"].ingest(env["course"], fixtures_dir / "three-pages.pdf", replace_existing=True)

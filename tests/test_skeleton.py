@@ -6,6 +6,7 @@ from fakes import FakeRuntimeGateway, embed_text
 from studywise.api import create_app
 from studywise.config import Settings
 from studywise.runtime_gateway import RUNTIME_HELP_STEPS
+from studywise.store import CourseLibrary
 
 
 def test_S1_server_binds_to_loopback_only():
@@ -26,8 +27,12 @@ def test_S3_runtime_down_reports_steps(settings, store):
     assert body["steps"] == RUNTIME_HELP_STEPS
 
 
-def test_S4_unbuilt_feature_answers_501_not_500(settings, store, gateway):
-    # Oracle: LocalApi error mapping (api.py docstring): a feature not built yet is reported as such.
+def test_S4_unbuilt_feature_answers_501_not_500(settings, store, gateway, monkeypatch):
+    # Oracle: LocalApi error mapping (api.py docstring): a feature not built yet is reported as such. The method is
+    # replaced by one that is not built, so this keeps checking the mapping once Pranab's FR-17 lands.
+    def not_built(self, course_id):
+        raise NotImplementedError("Owner: Pranab - FR-17")
+    monkeypatch.setattr(CourseLibrary, "list_quiz_records", not_built)
     client = TestClient(create_app(settings, gateway=gateway, store=store))
     assert client.get("/api/courses/1/quiz-history").status_code == 501
 
