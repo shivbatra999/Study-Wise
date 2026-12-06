@@ -164,19 +164,41 @@ def test_L17_discard_unfinished_removes_only_a_material_not_yet_ready(library):
     assert [m.name for m in library.list_materials(course.id)] == ["Done.pdf"]
 
 
-def test_L22_rename_material_gives_a_replacement_the_real_name(library):
-    # Oracle: FR-18 acceptance, "after confirming, the course lists one 'Lecture 5.pdf'": the replacement, stored
-    # under a temporary name, takes the real name; a name still in use or an unknown id is refused.
+def test_L22_replace_material_swaps_old_for_new_in_one_step(library):
+    # Oracle: FR-18 acceptance, "after confirming, the course lists one 'Lecture 5.pdf'"; FR-06, the old material's
+    # passages are no longer used (cascade); QAS-04 "0 materials lost": if the swap cannot complete, nothing changes.
     course = library.create_course("CS 3354")
     old = library.add_material(course.id, "Lecture 5.pdf", MaterialType.PDF, 30)
+    library.mark_ready(old.id)
+    library.db.execute("INSERT INTO passage (material_id, page, text) VALUES (?, 1, 'old page')", (old.id,))
+    other = library.add_material(course.id, "Lecture 6.pdf", MaterialType.PDF, 9)
+    library.mark_ready(other.id)
     new = library.add_material(course.id, "importing/Lecture 5.pdf", MaterialType.PDF, 32)
+
+    # A swap that would clash with another material's name is rolled back as a whole: the old row is NOT deleted.
     with pytest.raises(ValueError, match="already in this course"):
-        library.rename_material(new.id, "Lecture 5.pdf")  # the old one is still there
-    library.db.execute("DELETE FROM material WHERE id = ?", (old.id,))  # stand-in for FR-06 removal
-    library.rename_material(new.id, "Lecture 5.pdf")
-    assert [(m.name, m.page_count) for m in library.list_materials(course.id)] == [("Lecture 5.pdf", 32)]
-    with pytest.raises(ValueError):
-        library.rename_material(4242, "x.pdf")
+        library.replace_material(old.id, new.id, "Lecture 6.pdf")
+    assert {m.name: m.ready for m in library.list_materials(course.id)} == \
+        {"Lecture 5.pdf": True, "Lecture 6.pdf": True, "importing/Lecture 5.pdf": False}
+
+    library.replace_material(old.id, new.id, "Lecture 5.pdf")
+    assert [(m.id, m.name, m.page_count, m.ready) for m in library.list_materials(course.id)] == \
+        [(new.id, "Lecture 5.pdf", 32, True), (other.id, "Lecture 6.pdf", 9, True)]
+    assert library.db.execute("SELECT COUNT(*) FROM passage WHERE material_id = ?", (old.id,)).fetchone()[0] == 0
+
+
+def test_L23_replace_material_refuses_wrong_states(library):
+    # Oracle: QAS-04 "0 materials lost": only a ready old material may be swapped out, only for an unfinished new
+    # one; anything else (unknown ids, a ready "new" one) is refused and changes nothing.
+    course = library.create_course("CS 3354")
+    a = library.add_material(course.id, "A.pdf", MaterialType.PDF, 1)
+    library.mark_ready(a.id)
+    b = library.add_material(course.id, "B.pdf", MaterialType.PDF, 1)
+    library.mark_ready(b.id)
+    for old_id, new_id in ((a.id, b.id), (a.id, 999), (999, b.id)):
+        with pytest.raises(ValueError):
+            library.replace_material(old_id, new_id, "A.pdf")
+    assert sorted(m.name for m in library.list_materials(course.id)) == ["A.pdf", "B.pdf"]
 
 
 # --- FR-05: survives closing and reopening ---------------------------------------------------
