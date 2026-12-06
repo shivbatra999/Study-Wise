@@ -110,16 +110,27 @@ class CourseLibrary:
             raise ValueError(f"No material {material_id}.")
         self.db.commit()
 
-    def rename_material(self, material_id: int, name: str) -> None:
-        """FR-18: a replacement, stored under a temporary name, takes the real name once the old material is gone."""
+    def replace_material(self, old_id: int, new_id: int, name: str) -> None:
+        """FR-18: swap a fully imported replacement (stored under a temporary name, not ready) for the old material,
+        in ONE transaction: the old row goes (its passages by ON DELETE CASCADE, so they are never used again, as
+        FR-06 requires), the new row takes the real name and is marked ready. Either all three happen or none, so a
+        failure or a crash at any point leaves the old material as it was (QAS-04: "0 materials lost").
+
+        This does not call remove_material (FR-06, Pranab) because that commits on its own, which would open a
+        window where both copies could be lost; it deletes the row the same way the schema does for any removal."""
         try:
-            changed = self.db.execute("UPDATE material SET name = ? WHERE id = ?", (name, material_id)).rowcount
+            gone = self.db.execute("DELETE FROM material WHERE id = ? AND ready = 1", (old_id,)).rowcount
+            renamed = self.db.execute("UPDATE material SET name = ?, ready = 1 WHERE id = ? AND ready = 0",
+                                      (name, new_id)).rowcount
+            if gone != 1 or renamed != 1:
+                raise ValueError(f"Cannot replace material {old_id} with {new_id}.")
+            self.db.commit()
         except sqlite3.IntegrityError:
             self.db.rollback()
             raise ValueError(f'"{name}" is already in this course.')
-        if changed == 0:
-            raise ValueError(f"No material {material_id}.")
-        self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
 
     def discard_unfinished_material(self, material_id: int) -> None:
         """Undo add_material when an import fails before mark_ready (UC-01 postcondition: a file that was

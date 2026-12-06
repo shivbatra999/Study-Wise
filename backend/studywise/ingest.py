@@ -105,8 +105,9 @@ class MaterialIngestor:
 
         If anything fails after the material row is added (the runtime stops while embedding, QAS-04),
         the half-imported material is deleted, so nothing unusable is listed and the student can retry.
-        A replacement is stored in full before the old material is removed, so a failed replacement
-        leaves the old material as it was (QAS-04: "0 materials lost").
+        A replacement is stored in full under a temporary name, then swapped for the old material in one
+        transaction (CourseLibrary.replace_material), so a failed or interrupted replacement leaves the old
+        material as it was (QAS-04: "0 materials lost").
         """
         from . import pptx_reader, text_cleanup  # imported here: both import from this module
 
@@ -131,10 +132,10 @@ class MaterialIngestor:
         material = self.library.add_material(course_id, stored_name, kind, len(pages))
         try:
             self.index.add_passages(material.id, passages)
-            if existing is not None:
-                self.library.remove_material(existing.id)  # FR-06 (Pranab); may be NotImplementedError -> 501
-                self.library.rename_material(material.id, name)
-            self.library.mark_ready(material.id)
+            if existing is None:
+                self.library.mark_ready(material.id)
+            else:  # old row out, new row renamed and ready: one transaction (QAS-04)
+                self.library.replace_material(existing.id, material.id, name)
         except BaseException:
             self.library.discard_unfinished_material(material.id)
             raise

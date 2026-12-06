@@ -2,7 +2,8 @@
 
 Each test names the requirement, use-case step or decision its expected result comes from.
 Real CourseLibrary and PassageIndex over an in-memory store; FakeRuntimeGateway for embeddings.
-Pranab's remove_material (FR-06) is still a stub, so tests that need it use a stand-in that deletes the row.
+A confirmed replacement needs text_cleanup.should_replace (Shivansh, FR-18) to say yes; while it is the safe default
+("never replace"), those tests stand in a rule that follows the student's confirmation.
 """
 
 import pytest
@@ -31,14 +32,6 @@ def env(store, gateway):
 def passages_of(store, material_id):
     return [(r["page"], r["text"]) for r in
             store.conn.execute("SELECT page, text FROM passage WHERE material_id = ? ORDER BY page", (material_id,))]
-
-
-def delete_row(library):
-    """Stand-in for Pranab's remove_material (FR-06): delete the row; passages go by ON DELETE CASCADE."""
-    def remove(material_id):
-        library.db.execute("DELETE FROM material WHERE id = ?", (material_id,))
-        library.db.commit()
-    return remove
 
 
 # --- FR-01 / UC-01 step (6) --------------------------------------------------------------------------
@@ -165,7 +158,6 @@ def test_N13_confirmed_replacement_leaves_one_material_with_the_new_content(env,
     # Oracle: FR-18 acceptance test, "after confirming, the course lists one 'Lecture 5.pdf' and answers cite the
     # new file".
     monkeypatch.setattr(text_cleanup, "should_replace", lambda old, new, confirmed: confirmed)
-    monkeypatch.setattr(env["library"], "remove_material", delete_row(env["library"]))
     old = env["ingestor"].ingest(env["course"], write_pdf(tmp_path / "Lecture 5.pdf", ["Old coupling notes"])).material
     (tmp_path / "new").mkdir()
     new_file = write_pdf(tmp_path / "new" / "Lecture 5.pdf", ["New coupling notes", "New cohesion notes"])
@@ -177,14 +169,20 @@ def test_N13_confirmed_replacement_leaves_one_material_with_the_new_content(env,
     assert passages_of(env["store"], old.id) == []
 
 
-def test_N14_replacement_when_removal_is_not_built_keeps_the_old_material(env, fixtures_dir, monkeypatch):
-    # Oracle: UC-01 postcondition (a material that was not imported is not listed) and api.py's error mapping
-    # (NotImplementedError -> 501): while FR-06 is a stub, the old material stays exactly as it was.
+def test_N14_replacement_that_cannot_complete_changes_nothing(env, tmp_path, monkeypatch):
+    # Oracle: QAS-04 response measure "0 materials lost" and UC-01's postcondition (a file that was not imported is not
+    # listed): if the swap fails at its last step, the old material is still there and ready, with its passages, and
+    # the half-made replacement is gone.
     monkeypatch.setattr(text_cleanup, "should_replace", lambda old, new, confirmed: confirmed)
-    env["ingestor"].ingest(env["course"], fixtures_dir / "three-pages.pdf")
-    with pytest.raises(NotImplementedError):
-        env["ingestor"].ingest(env["course"], fixtures_dir / "three-pages.pdf", replace_existing=True)
-    assert [(m.name, m.ready) for m in env["library"].list_materials(env["course"])] == [("three-pages.pdf", True)]
+    old = env["ingestor"].ingest(env["course"], write_pdf(tmp_path / "Lecture 5.pdf", ["Old coupling notes"])).material
+
+    def fail_swap(old_id, new_id, name):
+        raise RuntimeError("process stopped during the swap")
+    monkeypatch.setattr(env["library"], "replace_material", fail_swap)
+    with pytest.raises(RuntimeError):
+        env["ingestor"].ingest(env["course"], tmp_path / "Lecture 5.pdf", replace_existing=True)
+    assert [(m.id, m.ready) for m in env["library"].list_materials(env["course"])] == [(old.id, True)]
+    assert passages_of(env["store"], old.id) == [(1, "Old coupling notes")]
 
 
 # --- QAS-04: runtime stops during an import ------------------------------------------------------------------
@@ -203,7 +201,6 @@ def test_N15_runtime_down_during_import_lists_nothing_and_retry_works(env, fixtu
 def test_N16_runtime_down_during_replacement_loses_no_material(env, tmp_path, monkeypatch):
     # Oracle: QAS-04 response measure, "0 materials lost": the old copy stays listed, ready, with its passages.
     monkeypatch.setattr(text_cleanup, "should_replace", lambda old, new, confirmed: confirmed)
-    monkeypatch.setattr(env["library"], "remove_material", delete_row(env["library"]))
     old = env["ingestor"].ingest(env["course"], write_pdf(tmp_path / "Lecture 5.pdf", ["Old coupling notes"])).material
     env["gateway"].available = False
     with pytest.raises(RuntimeUnavailable):
