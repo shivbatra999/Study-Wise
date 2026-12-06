@@ -106,6 +106,9 @@ def test_Z4_unknown_quiz_and_second_submit_give_a_message(quiz_env):
 def test_Z5_count_limits_through_the_api(quiz_env, count, status):
     # Oracle: FR-10, "between 1 and 20 questions"; UC-03 A4 shows the allowed range (400 with the message).
     if status == 201:
+        # Enough identical 5-question replies for any count: QuizService asks QUESTIONS_PER_CALL (5) per call, so 20
+        # questions take 4 calls; the repeats are dropped as duplicates, so it retries with up to 4 more. If
+        # QUESTIONS_PER_CALL changes, this count may need to change too.
         quiz_env["gateway"].queue(*[json.dumps([raw_question(i) for i in range(1, 6)])] * 8)
     r = quiz_env["client"].post(f"/api/courses/{quiz_env['course']}/quizzes",
                                 json={"material_ids": [quiz_env["material"]], "count": count})
