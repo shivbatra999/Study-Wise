@@ -11,7 +11,7 @@ import pytest
 
 from fakes import FakeRuntimeGateway
 from studywise.ingest import PageText
-from studywise.passage_index import PassageIndex, cosine
+from studywise.passage_index import IndexMismatch, PassageIndex, cosine
 
 
 def _course(store, name):
@@ -19,10 +19,11 @@ def _course(store, name):
     return cur.lastrowid
 
 
-def _material(store, course_id, name, pages=1):
+def _material(store, course_id, name, pages=1, ready=True):
+    # ready=1 is what MaterialIngestor sets after add_passages succeeds (ingest.py step 5).
     cur = store.conn.execute(
-        "INSERT INTO material (course_id, name, type, page_count) VALUES (?, ?, 'pdf', ?)",
-        (course_id, name, pages))
+        "INSERT INTO material (course_id, name, type, page_count, ready) VALUES (?, ?, 'pdf', ?, ?)",
+        (course_id, name, pages, int(ready)))
     return cur.lastrowid
 
 
@@ -190,3 +191,29 @@ def test_P16_cosine_of_zero_vector_is_zero():
     assert cosine([0.0, 0.0], [1.0, 0.0]) == 0.0
     assert math.isclose(cosine([1.0, 0.0], [2.0, 0.0]), 1.0)
     assert math.isclose(cosine([1.0, 0.0], [0.0, 3.0]), 0.0)
+
+
+def test_P17_material_not_marked_ready_is_never_returned(store, index):
+    # Oracle: FR-01 / UC-01, a material is "ready for questions" only once import finishes (ingest.py step 5,
+    # mark_ready); a half-imported file must not show up in answers (FR-07, ADR-03).
+    course = _course(store, "C")
+    done = _material(store, course, "done.pdf")
+    half = _material(store, course, "half.pdf", ready=False)
+    index.add_passages(done, [PageText(1, "use case actor goal")])
+    index.add_passages(half, [PageText(1, "use case actor goal")])
+    found = index.find_relevant(course, "use case actor goal", k=10)
+    assert [s.passage.material_id for s in found] == [done]
+
+
+def test_P18_vectors_from_a_different_embedding_model_are_reported(store):
+    # Oracle: ADR-03, similarity is cosine between the question and each passage vector; vectors of different
+    # lengths come from different models and cannot be compared, so this must fail loudly, not score silently.
+    class OtherModel(FakeRuntimeGateway):
+        def embed(self, texts):
+            return [v[:128] for v in super().embed(texts)]
+
+    course = _course(store, "C")
+    mat = _material(store, course, "m.pdf")
+    PassageIndex(store, FakeRuntimeGateway()).add_passages(mat, [PageText(1, "cohesion")])
+    with pytest.raises(IndexMismatch, match="Re-import"):
+        PassageIndex(store, OtherModel()).find_relevant(course, "cohesion")

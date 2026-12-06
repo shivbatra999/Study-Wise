@@ -33,6 +33,13 @@ def cosine(a: Sequence[float], b: Sequence[float]) -> float:
     return dot / (na * nb)
 
 
+FLOAT32_BYTES = array("f").itemsize  # 4
+
+
+class IndexMismatch(ValueError):
+    """Stored vectors were made by a different embedding model than the one configured now."""
+
+
 class PassageIndex:
     def __init__(self, store, gateway):
         self.db = store.conn
@@ -57,13 +64,14 @@ class PassageIndex:
     def find_relevant(self, course_id: int, question: str, k: int = 3,
                       material_ids: Optional[List[int]] = None) -> List[ScoredPassage]:
         """Top-k passages by cosine similarity, highest first, from the given course only (FR-07),
-        optionally only from material_ids (FR-12). A removed material's passages never appear (FR-06).
-        Empty course -> []."""
+        optionally only from material_ids (FR-12). A removed material's passages never appear (FR-06),
+        nor do those of a material whose import never finished (material.ready = 0).
+        Empty course -> []. Raises IndexMismatch if stored vectors and the question vector differ in length."""
         if k <= 0 or (material_ids is not None and not material_ids):
             return []
         sql = ("SELECT p.id, p.material_id, p.page, p.text, p.vector, m.name AS material_name "
                "FROM passage p JOIN material m ON m.id = p.material_id "
-               "WHERE m.course_id = ? AND p.vector IS NOT NULL")
+               "WHERE m.course_id = ? AND m.ready = 1 AND p.vector IS NOT NULL")
         params: list = [course_id]
         if material_ids is not None:
             sql += f" AND p.material_id IN ({','.join('?' * len(material_ids))})"
@@ -73,6 +81,13 @@ class PassageIndex:
             return []  # nothing to search: no runtime call needed
 
         query_vec = self.gateway.embed([question])[0]
+        stored_lengths = {len(r["vector"]) // FLOAT32_BYTES for r in rows}
+        if stored_lengths != {len(query_vec)}:
+            # A different embedding model was configured after import: zip() would silently compare
+            # mismatched vectors and the scores would mean nothing.
+            raise IndexMismatch(
+                f"Stored passages have {sorted(stored_lengths)}-number vectors but the embedding model returned "
+                f"{len(query_vec)}. Re-import this course's materials after changing the embedding model.")
         scored = [
             ScoredPassage(
                 passage=Passage(id=r["id"], material_id=r["material_id"], page=r["page"], text=r["text"]),
