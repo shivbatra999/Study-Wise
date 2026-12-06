@@ -11,8 +11,8 @@ import pytest
 from fakes import FakeRuntimeGateway
 from studywise.ingest import PageText
 from studywise.passage_index import PassageIndex
-from studywise.quiz_service import (MAX_QUIZ_PASSAGES, InvalidQuizRequest, QuizService, build_prompt,
-                                    parse_questions)
+from studywise.quiz_service import (MAX_QUIZ_PASSAGES, QUESTIONS_PER_CALL, InvalidQuizRequest, QuizService,
+                                    build_prompt, parse_questions)
 from studywise.runtime_gateway import RuntimeUnavailable
 
 
@@ -53,12 +53,12 @@ def setup(store, gateway, settings, library):
     db = store.conn
     se = db.execute("INSERT INTO course (name) VALUES ('CS 3354')").lastrowid
     hist = db.execute("INSERT INTO course (name) VALUES ('History')").lastrowid
-    lec5 = db.execute("INSERT INTO material (course_id, name, type, page_count) "
-                      "VALUES (?, 'Lecture 5.pdf', 'pdf', 2)", (se,)).lastrowid
-    lec6 = db.execute("INSERT INTO material (course_id, name, type, page_count) "
-                      "VALUES (?, 'Lecture 6.pdf', 'pdf', 2)", (se,)).lastrowid
-    war = db.execute("INSERT INTO material (course_id, name, type, page_count) "
-                     "VALUES (?, 'Civil War.pdf', 'pdf', 1)", (hist,)).lastrowid
+    lec5 = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) "
+                      "VALUES (?, 'Lecture 5.pdf', 'pdf', 2, 1)", (se,)).lastrowid
+    lec6 = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) "
+                      "VALUES (?, 'Lecture 6.pdf', 'pdf', 2, 1)", (se,)).lastrowid
+    war = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) "
+                     "VALUES (?, 'Civil War.pdf', 'pdf', 1, 1)", (hist,)).lastrowid
     index = PassageIndex(store, gateway)
     index.add_passages(lec5, [PageText(1, "LECTURE-FIVE use cases name an actor and a goal"),
                               PageText(2, "LECTURE-FIVE alternate flows handle errors")])
@@ -70,7 +70,9 @@ def setup(store, gateway, settings, library):
 
 
 def make_quiz(setup, gateway, n, materials=None):
-    gateway.queue(reply(*[q(i) for i in range(1, n + 1)]))
+    # One scripted reply per runtime call: questions are asked for QUESTIONS_PER_CALL at a time.
+    for start in range(1, n + 1, QUESTIONS_PER_CALL):
+        gateway.queue(reply(*[q(i) for i in range(start, min(start + QUESTIONS_PER_CALL, n + 1))]))
     return setup["service"].create_quiz(setup["se"], materials or [setup["lec5"], setup["lec6"]], n)
 
 
@@ -140,9 +142,9 @@ def test_Q8_prompt_carries_at_most_the_passage_limit_spread_over_materials(store
     # is sampled down to MAX_QUIZ_PASSAGES pages, starting at the first page and reaching the second material.
     db = store.conn
     c = db.execute("INSERT INTO course (name) VALUES ('C')").lastrowid
-    a = db.execute("INSERT INTO material (course_id, name, type, page_count) VALUES (?, 'A.pdf', 'pdf', 10)",
+    a = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) VALUES (?, 'A.pdf', 'pdf', 10, 1)",
                    (c,)).lastrowid
-    b = db.execute("INSERT INTO material (course_id, name, type, page_count) VALUES (?, 'B.pdf', 'pdf', 10)",
+    b = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) VALUES (?, 'B.pdf', 'pdf', 10, 1)",
                    (c,)).lastrowid
     index = PassageIndex(store, gateway)
     index.add_passages(a, [PageText(i, f"a page {i}") for i in range(1, 11)])
@@ -155,16 +157,17 @@ def test_Q8_prompt_carries_at_most_the_passage_limit_spread_over_materials(store
 
 
 def test_Q9_reply_with_text_around_the_json_is_still_read(setup, gateway):
-    # Oracle: brief row 6b-6c, "text between the first [ and last ]"; small models add prose around JSON.
+    # Oracle: ADR-05, the runtime's output is checked before use, not discarded for its wrapping: a 3B model (ADR-04)
+    # often adds prose around the JSON, and the questions inside still pass the checks.
     gateway.queue("Sure! Here are your questions:\n" + reply(q(1), q(2)) + "\nGood luck!")
     quiz = setup["service"].create_quiz(setup["se"], [setup["lec5"]], 2)
     assert [x.text for x in quiz.questions] == ["Question 1?", "Question 2?"]
 
 
-@pytest.mark.parametrize("bad", ["not json at all", "[{broken", "[not, json]", '{"question": "not in a list"}', ""])
+@pytest.mark.parametrize("bad", ["not json at all", "[{broken", "[not, json]", "", "{} {"])
 def test_Q10_unreadable_reply_counts_as_all_questions_failing(bad):
     # Oracle: ADR-05, runtime output is checked before use; unreadable output yields no questions.
-    assert parse_questions(bad) == []
+    assert [x for x in parse_questions(bad) if x] == []
 
 
 # --- 6d: check, regenerate once, drop ------------------------------------------------
@@ -191,7 +194,8 @@ def test_Q12_still_failing_after_retry_is_dropped_and_count_kept(setup, gateway)
 
 
 def test_Q13_unreadable_first_reply_retries_for_all(setup, gateway):
-    # Oracle: brief row 6b-6c, "bad JSON counts as all questions failing", so the single retry asks for all of them.
+    # Oracle: ADR-05 (c), "failing questions are regenerated once": an unreadable reply means every question failed,
+    # so the single retry asks for all of them.
     gateway.queue("I cannot help with that.", reply(q(1), q(2)))
     quiz = setup["service"].create_quiz(setup["se"], [setup["lec5"]], 2)
     assert "exactly 2 questions" in gateway.prompts[1]
@@ -353,3 +357,92 @@ def test_Q30_prompt_lists_questions_to_avoid_only_when_given():
     passages = [(Passage(1, 1, 1, "text"), "A.pdf")]
     assert "Do not repeat" not in build_prompt(passages, 1)
     assert "- Old question?" in build_prompt(passages, 1, avoid=["Old question?"])
+
+
+def test_Q31_no_usable_questions_after_retry_is_an_error_not_an_empty_quiz(setup, gateway):
+    # Oracle: UC-03 A7 shows "as many questions as it could produce", and FR-10 says a quiz has 1 to 20 questions,
+    # so zero is reported to the student (400 via the API) rather than shown as a quiz scored 0 / 0.
+    gateway.queue("no json here", reply(dict(q(1), options=["only one"])))
+    with pytest.raises(InvalidQuizRequest, match="could not make usable questions"):
+        setup["service"].create_quiz(setup["se"], [setup["lec5"]], 2)
+    assert len(gateway.prompts) == 2
+
+
+def test_Q32_large_quiz_is_asked_for_in_batches(setup, gateway):
+    # Oracle: FR-10 allows up to 20 questions; ADR-04's 3B model did not finish a single 20-question reply in the
+    # P3 check, so 12 questions are asked for as 5 + 5 + 2, each later call told not to repeat earlier questions.
+    quiz = make_quiz(setup, gateway, 12)
+    assert len(quiz.questions) == 12
+    assert ["exactly 5 questions" in p for p in gateway.prompts] == [True, True, False]
+    assert "exactly 2 questions" in gateway.prompts[2]
+    assert "- Question 10?" in gateway.prompts[2] and "Do not repeat" not in gateway.prompts[0]
+
+
+def test_Q33_failures_across_batches_are_retried_once_in_batches(setup, gateway):
+    # Oracle: ADR-05 (c), "failing questions are regenerated once, then dropped": 7 asked, the second batch is
+    # unreadable, so one retry pass asks for the 2 missing; nothing is asked a third time.
+    gateway.queue(reply(*[q(i) for i in range(1, 6)]), "garbage", reply(q(6)))
+    quiz = setup["service"].create_quiz(setup["se"], [setup["lec5"]], 7)
+    assert len(gateway.prompts) == 3
+    assert "exactly 2 questions" in gateway.prompts[1] and "exactly 2 questions" in gateway.prompts[2]
+    assert len(quiz.questions) == 6 and quiz.requested_count == 7
+
+
+def test_Q34_no_further_call_once_enough_questions_arrived(setup, gateway):
+    # Oracle: FR-10, the student gets the number asked for; if the first reply already brings 6 usable questions
+    # for a 6-question quiz, the second batch is not requested (ADR-05 consequences: extra calls cost time).
+    gateway.queue(reply(*[q(i) for i in range(1, 7)]))
+    quiz = setup["service"].create_quiz(setup["se"], [setup["lec5"]], 6)
+    assert len(gateway.prompts) == 1 and len(quiz.questions) == 6
+
+
+def test_Q35_several_arrays_in_one_reply_are_all_read(setup, gateway):
+    # Oracle: ADR-05, every question the runtime returns is checked rather than lost to its formatting; the real 3B
+    # model (ADR-04) answered with one array per question in the P3 check.
+    gateway.queue("[\n" + json.dumps(q(1)) + "\n]\n[\n" + json.dumps(q(2)) + "\n]")
+    quiz = setup["service"].create_quiz(setup["se"], [setup["lec5"]], 2)
+    assert [x.text for x in quiz.questions] == ["Question 1?", "Question 2?"]
+    assert len(gateway.prompts) == 1
+
+
+def test_Q36_each_call_of_a_large_quiz_gets_different_pages(store, gateway, settings, library):
+    # Oracle: FR-10 (up to 20 questions) and FR-12 (drawn from the chosen materials): a 12-question quiz needs 3 calls,
+    # and each call is given its own pages (3 of 9 sampled) so questions are not all about the same pages. A question's
+    # "source" counts within the pages of its own call, so its citation names that call's page (FR-14).
+    db = store.conn
+    c = db.execute("INSERT INTO course (name) VALUES ('C')").lastrowid
+    m = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) VALUES (?, 'M.pdf', 'pdf', 9, 1)",
+                   (c,)).lastrowid
+    index = PassageIndex(store, gateway)
+    index.add_passages(m, [PageText(i, f"PAGE{i} text") for i in range(1, 10)])
+    for start in (1, 6, 11):
+        gateway.queue(reply(*[q(i, source=2) for i in range(start, min(start + 5, 13))]))
+    quiz = QuizService(library, index, gateway, settings).create_quiz(c, [m], 12)
+    pages_per_call = [sorted(int(w[4:]) for w in p.split() if w.startswith("PAGE")) for p in gateway.prompts]
+    assert pages_per_call == [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+    assert [x.citation.page for x in quiz.questions] == [4] * 5 + [5] * 5 + [6] * 2
+
+
+def test_Q37_retry_uses_pages_the_first_pass_did_not(store, gateway, settings, library):
+    # Oracle: ADR-05 (c), failing questions are regenerated once; in the P3 check the same pages gave the same
+    # (duplicate, dropped) questions, so the retry is given unused pages from the chosen materials (FR-12).
+    db = store.conn
+    c = db.execute("INSERT INTO course (name) VALUES ('C')").lastrowid
+    m = db.execute("INSERT INTO material (course_id, name, type, page_count, ready) VALUES (?, 'M.pdf', 'pdf', 12, 1)",
+                   (c,)).lastrowid
+    index = PassageIndex(store, gateway)
+    index.add_passages(m, [PageText(i, f"PAGE{i} text") for i in range(1, 13)])
+    gateway.queue("unreadable", reply(q(1, source=1)))
+    quiz = QuizService(library, index, gateway, settings).create_quiz(c, [m], 1)
+    pages = [{int(w[4:]) for w in p.split() if w.startswith("PAGE")} for p in gateway.prompts]
+    assert len(pages[0]) == MAX_QUIZ_PASSAGES and pages[1] and not pages[0] & pages[1]
+    assert quiz.questions[0].citation.page == min(pages[1])
+
+
+def test_Q38_retry_reuses_pages_when_the_selection_has_no_others(setup, gateway):
+    # Oracle: ADR-05 (c) still regenerates once even when every page of the chosen materials was already sent (FR-12:
+    # never pages from outside the selection).
+    gateway.queue("unreadable", reply(q(1)))
+    quiz = setup["service"].create_quiz(setup["se"], [setup["lec5"]], 1)
+    assert "LECTURE-FIVE" in gateway.prompts[1] and "LECTURE-SIX" not in gateway.prompts[1]
+    assert len(quiz.questions) == 1
