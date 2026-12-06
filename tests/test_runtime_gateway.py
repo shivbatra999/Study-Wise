@@ -199,3 +199,34 @@ def test_G13_embed_runtime_down_raises(down_gateway):
 def test_G14_gateway_only_talks_to_loopback_by_default(tmp_path):
     # Oracle: CON-01 / ADR-02 / deployment view 6.4, the runtime is reached on 127.0.0.1 only.
     assert OllamaGateway(Settings(data_dir=tmp_path)).base_url == "http://127.0.0.1:11434"
+
+
+@pytest.mark.parametrize("var", ["HTTP_PROXY", "http_proxy", "ALL_PROXY"])
+def test_G15_proxy_settings_are_ignored(gw, ollama, monkeypatch, var):
+    # Oracle: CON-01 and QAS-03, "0 packets from Study-Wise processes to any non-loopback address": a proxy set in
+    # the environment (common on campus machines) must not receive prompts. The proxy here is a closed port, so the
+    # call only succeeds if it went straight to the runtime.
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    closed = s.getsockname()[1]
+    s.close()
+    monkeypatch.setenv(var, f"http://127.0.0.1:{closed}")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+    ollama.route("/api/generate", {"response": "direct"})
+    assert gw.generate("Q?") == "direct"
+    assert ollama.requests[-1][1] == "/api/generate"
+
+
+@pytest.mark.parametrize("path, call", [("/api/tags", "status"), ("/api/generate", "generate"),
+                                        ("/api/embed", "embed")])
+@pytest.mark.parametrize("body", [[], "busy", 3])
+def test_G16_reply_that_is_not_a_json_object_is_runtime_unavailable(gw, ollama, path, call, body):
+    # Oracle: ADR-05 (runtime output is checked before use) and FR-15: a malformed reply becomes the runtime
+    # message, never a 500. status() reports not-available instead of raising (QAS-04).
+    ollama.route(path, body)
+    if call == "status":
+        assert gw.status().available is False
+    else:
+        with pytest.raises(RuntimeUnavailable):
+            gw.generate("Q?") if call == "generate" else gw.embed(["a"])

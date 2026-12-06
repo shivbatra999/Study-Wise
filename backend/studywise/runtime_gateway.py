@@ -77,6 +77,9 @@ class OllamaGateway(RuntimeGateway):
     def __init__(self, settings):
         self.settings = settings
         self.base_url = settings.ollama_url.rstrip("/")
+        # CON-01: never use a proxy. The default opener honours HTTP_PROXY / http_proxy, which would send
+        # prompts (with course passages) to a proxy instead of the runtime on 127.0.0.1.
+        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def _call(self, path: str, payload: Optional[dict] = None, timeout: Optional[float] = None) -> dict:
         data = None if payload is None else json.dumps(payload).encode("utf-8")
@@ -84,8 +87,8 @@ class OllamaGateway(RuntimeGateway):
                                      method="GET" if payload is None else "POST",
                                      headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=timeout or self.settings.request_timeout_s) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+            with self._opener.open(req, timeout=timeout or self.settings.request_timeout_s) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             # e.g. 404 "model not found" when the model was never pulled (FR-15).
             raise RuntimeUnavailable(f"runtime replied {e.code} to {path}") from e
@@ -93,6 +96,9 @@ class OllamaGateway(RuntimeGateway):
             raise RuntimeUnavailable(f"runtime not reachable at {self.base_url}: {e}") from e
         except ValueError as e:  # body was not JSON
             raise RuntimeUnavailable(f"runtime sent an unreadable reply to {path}") from e
+        if not isinstance(body, dict):  # ADR-05: e.g. [] or "busy" would break .get() below
+            raise RuntimeUnavailable(f"runtime sent an unexpected reply to {path}")
+        return body
 
     def status(self) -> RuntimeStatus:
         wanted = [self.settings.answer_model, self.settings.embed_model]
