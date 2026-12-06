@@ -15,7 +15,7 @@ from typing import List, Optional
 
 from pypdf import PasswordType, PdfReader  # BSD-3 (CON-04)
 
-from .domain import Material
+from .domain import Material, MaterialType
 
 
 class ImportRejected(Exception):
@@ -25,6 +25,15 @@ class ImportRejected(Exception):
         self.file_name = file_name
         self.reason = reason
         super().__init__(f"{file_name}: {reason}")
+
+
+class AlreadyInCourse(ImportRejected):
+    """UC-01 A4 / FR-18: a material with this name is already in the course and was not replaced.
+    can_replace tells the UI whether asking the student and sending replace_existing=True can help."""
+
+    def __init__(self, file_name: str, can_replace: bool):
+        super().__init__(file_name, ALREADY_IN_COURSE)
+        self.can_replace = can_replace
 
 
 @dataclass
@@ -40,6 +49,9 @@ class ImportResult:
 
 
 CANNOT_OPEN = "the file could not be opened"
+NOT_SUPPORTED = "only PDF and PowerPoint files can be imported"
+NO_TEXT = "no text could be found"
+ALREADY_IN_COURSE = "a file with this name is already in this course"
 
 
 def extract_pdf_pages(path: Path) -> List[PageText]:
@@ -90,5 +102,41 @@ class MaterialIngestor:
         3. No page has text -> ImportRejected(name, "no text could be found") (FR-03).
         4. Same name already in the course -> FR-18 (Shivansh): replace only if replace_existing.
         5. library.add_material -> index.add_passages -> library.mark_ready.
+
+        If anything fails after the material row is added (the runtime stops while embedding, QAS-04),
+        the half-imported material is deleted, so nothing unusable is listed and the student can retry.
+        A replacement is stored in full before the old material is removed, so a failed replacement
+        leaves the old material as it was (QAS-04: "0 materials lost").
         """
-        raise NotImplementedError("Owner: Lokesh - UC-01")
+        from . import pptx_reader, text_cleanup  # imported here: both import from this module
+
+        name = path.name
+        kind = {".pdf": MaterialType.PDF, ".pptx": MaterialType.PPTX}.get(path.suffix.lower())
+        if kind is None:
+            raise ImportRejected(name, NOT_SUPPORTED)
+        pages = extract_pdf_pages(path) if kind is MaterialType.PDF else pptx_reader.extract_slides(path)
+
+        cleaned = [PageText(p.page, text_cleanup.normalize_ligatures(p.text)) for p in pages]
+        passages = split_into_passages(cleaned)
+        if not passages:
+            raise ImportRejected(name, NO_TEXT)  # FR-03, UC-01 A2
+
+        existing = self.library.find_material_by_name(course_id, name)
+        if existing is not None and not text_cleanup.should_replace(existing.name, name, replace_existing):
+            raise AlreadyInCourse(name, can_replace=not replace_existing)  # UC-01 A4: skipped
+
+        # A replacement is stored under a name no real file can have ("/" is never part of a file name),
+        # then takes the real name once the old material is gone.
+        stored_name = name if existing is None else f"importing/{name}"
+        material = self.library.add_material(course_id, stored_name, kind, len(pages))
+        try:
+            self.index.add_passages(material.id, passages)
+            if existing is not None:
+                self.library.remove_material(existing.id)  # FR-06 (Pranab); may be NotImplementedError -> 501
+                self.library.rename_material(material.id, name)
+            self.library.mark_ready(material.id)
+        except BaseException:
+            self.library.discard_unfinished_material(material.id)
+            raise
+        return ImportResult(material=self.library.find_material_by_name(course_id, name),
+                            replaced=existing is not None)

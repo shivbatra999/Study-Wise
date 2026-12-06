@@ -110,12 +110,31 @@ class CourseLibrary:
             raise ValueError(f"No material {material_id}.")
         self.db.commit()
 
+    def rename_material(self, material_id: int, name: str) -> None:
+        """FR-18: a replacement, stored under a temporary name, takes the real name once the old material is gone."""
+        try:
+            changed = self.db.execute("UPDATE material SET name = ? WHERE id = ?", (name, material_id)).rowcount
+        except sqlite3.IntegrityError:
+            self.db.rollback()
+            raise ValueError(f'"{name}" is already in this course.')
+        if changed == 0:
+            raise ValueError(f"No material {material_id}.")
+        self.db.commit()
+
     def discard_unfinished_material(self, material_id: int) -> None:
         """Undo add_material when an import fails before mark_ready (UC-01 postcondition: a file that was
         not imported is not listed). A material already marked ready is never touched here; removing
         one is FR-06 (remove_material)."""
         self.db.execute("DELETE FROM material WHERE id = ? AND ready = 0", (material_id,))
         self.db.commit()
+
+    def discard_all_unfinished(self) -> int:
+        """At startup: every import finishes or is undone inside one request, so a material still not ready when
+        the application starts was cut off by a crash or a closed window. Remove it (and its passages, by cascade)
+        so it is neither listed nor counted (FR-05, QAS-04). Returns how many were removed."""
+        removed = self.db.execute("DELETE FROM material WHERE ready = 0").rowcount
+        self.db.commit()
+        return removed
 
     def list_materials(self, course_id: int) -> List[Material]:
         """UC step (2): the course's materials, each with its page or slide count, in name order."""
