@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
+from pypdf import PasswordType, PdfReader  # BSD-3 (CON-04)
+
 from .domain import Material
 
 
@@ -37,15 +39,42 @@ class ImportResult:
     replaced: bool = False  # FR-18
 
 
+CANNOT_OPEN = "the file could not be opened"
+
+
 def extract_pdf_pages(path: Path) -> List[PageText]:
-    """Owner: Lokesh. One PageText per PDF page, using pypdf.PdfReader."""
-    raise NotImplementedError("Owner: Lokesh - FR-01")
+    """Owner: Lokesh. One PageText per PDF page, using pypdf.PdfReader. FR-01.
+
+    Pages are numbered from 1, as a PDF viewer numbers them, so a citation's page opens the right page
+    (FR-08). A page with no text layer (a scanned picture) still gets an entry, with empty text: the
+    page count stays true to the file, and split_into_passages drops it.
+
+    Lavanya's pptx_reader.open_check_pdf runs first (FR-16: damaged or password-protected). Any pypdf
+    error that still gets through is turned into the same rejection, because the file is outside our
+    trust boundary (P2 6.4, zone C) and must never crash the import.
+    """
+    from . import pptx_reader  # imported here: pptx_reader imports PageText from this module
+
+    pptx_reader.open_check_pdf(path)
+    try:
+        reader = PdfReader(str(path))
+        # Many course PDFs are encrypted only to restrict printing and open without a password;
+        # those import normally. A PDF that needs a password to open is FR-16's case.
+        if reader.is_encrypted and reader.decrypt("") == PasswordType.NOT_DECRYPTED:
+            raise ImportRejected(path.name, CANNOT_OPEN)
+        return [PageText(page=n, text=page.extract_text() or "")
+                for n, page in enumerate(reader.pages, start=1)]
+    except ImportRejected:
+        raise
+    except Exception as exc:  # pypdf raises many types for malformed files; all mean "cannot open"
+        raise ImportRejected(path.name, CANNOT_OPEN) from exc
 
 
 def split_into_passages(pages: List[PageText]) -> List[PageText]:
     """Owner: Lokesh. P3 keeps S-01's choice: one passage per page (ADR-03 evidence).
-    Drop pages with no text after stripping whitespace."""
-    raise NotImplementedError("Owner: Lokesh")
+    Drop pages with no text after stripping whitespace. The kept text is stripped too, so
+    what is embedded and shown is the page's words, not its trailing blank lines."""
+    return [PageText(page=p.page, text=p.text.strip()) for p in pages if p.text and p.text.strip()]
 
 
 class MaterialIngestor:

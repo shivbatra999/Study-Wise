@@ -3,6 +3,7 @@ fastapi>=0.110,<1          # MIT
 uvicorn>=0.29              # BSD-3
 python-multipart>=0.0.9    # Apache-2.0 (file uploads)
 pypdf>=4.2                 # BSD-3 (chosen over PyMuPDF, which is AGPL-3.0)
+cryptography>=3.1          # Apache-2.0 or BSD-3 (pypdf needs it to open AES-encrypted PDFs with no open password)
 python-pptx>=0.6.23        # MIT
 
 # Tests
