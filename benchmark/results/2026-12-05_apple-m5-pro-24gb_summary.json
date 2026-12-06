@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-05",
+  "answer_model": "llama3.2:3b",
+  "embed_model": "nomic-embed-text",
+  "top_k": 3,
+  "similarity_gate": 0.55,
+  "code": "d4f3b7c",
+  "imports": [
+    {
+      "file": "SEKER_L13_L14_Use_Case_Analysis.pdf",
+      "pages": 33,
+      "seconds": 1.4
+    },
+    {
+      "file": "SEKER_L15_L16_High_Level_Design.pdf",
+      "pages": 38,
+      "seconds": 1.19
+    }
+  ],
+  "cold_start_seconds": 3.4,
+  "machine": {
+    "os": "macOS 27.0",
+    "python": "3.14.3",
+    "ollama": "ollama version is 0.40.19",
+    "model": "Mac17,9",
+    "chip": "Apple M5 Pro",
+    "ram_gb": 24
+  },
+  "reference_laptop": "16 GB RAM, no discrete GPU (P2 1.3, 'Reference laptop')",
+  "is_reference_laptop": false,
+  "benchmark_questions": 20,
+  "median_seconds": 2.56,
+  "p18_seconds": 3.66,
+  "max_seconds": 5.0,
+  "under_20s": "20/20",
+  "qr01_pass_on_this_machine": true,
+  "answered": "14/20",
+  "expected_page_cited": "11/20",
+  "expected_page_retrieved": "16/20",
+  "off_topic_refused": "5/5",
+  "qr03": "not scored here: needs two reviewers against expected_answer (docs/benchmark/README.md)"
+}
