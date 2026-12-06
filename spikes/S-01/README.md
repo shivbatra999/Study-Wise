@@ -69,7 +69,48 @@ QR-03 must be scored by two team members against `benchmark.csv`, with a third r
 | Broken ligatures in the Chapter 8 deck | Risk R9 added | P2 section 10.3; CH-18 |
 | Every answer called Ollama over loopback and still met QAS-01 | Confirmed the RuntimeGateway hop (ADR-02) is not the bottleneck | ADR-02 |
 
-Still open: the same run on a 16 GB laptop with both models (P2 section 10.2, 13 Nov).
+Still open at P2: the same run on a 16 GB laptop with both models (P2 section 10.2, 13 Nov). Done on 5 Dec on a 24 GB laptop, not a 16 GB one; see the next section.
+
+## Rerun with both models on a 24 GB laptop (5 Dec 2026, P3)
+
+This is the rerun P2 promised (section 10.2; ADR-04: "the 8B option on 16 GB laptops is revisited after the S-01
+rerun"). The team agreed to run it on Nandhan's new laptop with **this spike script, unchanged**. The 8B model is used
+only here. The app's default stays `llama3.2:3b` (ADR-04), and the app was not run with 8B.
+
+| Item | Value |
+|---|---|
+| Laptop | MacBook Pro (Mac17,9), Apple M5 Pro, **24 GB** unified memory, macOS 27.0. **Not** the 16 GB reference laptop (P2 1.3) |
+| Runtime | Ollama 0.40.19 |
+| Script and settings | `run_benchmark.py` as committed: PyMuPDF, one chunk per page, top 3, gate 0.55, `num_ctx` 4096, temperature 0 |
+| Material | The same two decks, 71 pages (not committed) |
+| Order | 3B first, then 3B unloaded (`ollama stop`) before the 8B run, one model at a time |
+| Results | `results/rerun-2026-12-05-m5pro-24gb/` (per-question CSV and summary JSON for each model) |
+
+| Model | Under 20 s | Median | 18th-fastest | Slowest | Cold start | Expected page retrieved | Off-topic refused |
+|---|---|---|---|---|---|---|---|
+| `llama3.2:3b` | 20 / 20 | 2.37 s | 3.29 s | 4.66 s | 3.1 s | 17 / 20 | 4 / 5 |
+| `llama3.1:8b` | 20 / 20 | 4.65 s | **5.81 s** | 6.49 s | 6.1 s | 17 / 20 | **5 / 5** |
+| *P2 run, 8 GB Air, 3B* | *20 / 20* | *7.4 s* | *15.1 s* | *18.1 s* | *13.2 s* | *17 / 20* | *4 / 5* |
+| *P2 run, 8 GB Air, 8B* | *none* | | | | *486 s, then froze* | | |
+
+**What it shows:**
+- **8B on 24 GB: QR-01 is met with room to spare.** The 18th-fastest answer was 5.81 s. `ollama ps` showed the model
+  loaded 100% on the GPU (5.3 GB), and swap did not grow during the run (364 MB used before and after). The freeze in
+  the P2 run was the 8 GB machine, not the model.
+- **Retrieval is identical for both models:** 17/20, with the same three misses (B02, B04, B12). It doesn't depend on
+  the chat model, so a larger model cannot fix those three.
+- **Off-topic refusal:** 8B refused all 5. The TCP three-way-handshake question scores 0.632 and passes the gate, then
+  3B answered it from general knowledge (as in P2) and 8B refused it. The app now has the ADR-06 relevance check for
+  this case; that check is measured in `benchmark/` with 3B.
+- **Correctness is not measured here.** The 8B answers are in the CSV. QR-03 needs two reviewers, and no provisional
+  read is given, so that nobody quotes one by mistake.
+
+**What it does not show:** ADR-04 makes the 8B option conditional on "a second S-01 run on a 16 GB laptop". 24 GB is
+not 16 GB. The 8B model used 5.3 GB resident here, so it would likely fit on 16 GB, but that is an inference, not a
+measurement. The 16 GB case stays open.
+
+**Decision (team, 5 Dec):** the app's default stays `llama3.2:3b`. Whether to offer 8B on larger laptops is still open
+under ADR-04, and this rerun is the evidence for it.
 
 ## How to reproduce
 
