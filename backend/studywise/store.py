@@ -64,27 +64,83 @@ class CourseLibrary:
         self.db = store.conn
 
     # --- Lokesh: FR-04, FR-05 -------------------------------------------------
+    # Every write commits straight away, so a closed application loses nothing (FR-05).
+
     def create_course(self, name: str) -> Course:
-        """FR-04. Blank name -> ValueError. Duplicate name -> ValueError."""
-        raise NotImplementedError("Owner: Lokesh - FR-04")
+        """FR-04. Blank name -> ValueError. Duplicate name -> ValueError.
+
+        Surrounding spaces are dropped. Two names that differ only in letter case count as the same
+        course, so "cs 3354" cannot sit next to "CS 3354" in the list (step 0)."""
+        name = (name or "").strip()
+        if not name:
+            raise ValueError("Please type a name for the course.")
+        clash = self.db.execute("SELECT name FROM course WHERE name = ? COLLATE NOCASE", (name,)).fetchone()
+        if clash:
+            raise ValueError(f'A course named "{clash["name"]}" already exists.')
+        course_id = self.db.execute("INSERT INTO course (name) VALUES (?)", (name,)).lastrowid
+        self.db.commit()
+        return Course(id=course_id, name=name, material_count=0)
 
     def list_courses(self) -> List[Course]:
-        """Courses with their material counts (UC-01/02/03 step 0)."""
-        raise NotImplementedError("Owner: Lokesh - UC step (0)")
+        """Courses with their material counts (UC-01/02/03 step 0), in name order."""
+        rows = self.db.execute(
+            "SELECT c.id, c.name, COUNT(m.id) AS material_count "
+            "FROM course c LEFT JOIN material m ON m.course_id = c.id "
+            "GROUP BY c.id ORDER BY c.name COLLATE NOCASE, c.id").fetchall()
+        return [Course(id=r["id"], name=r["name"], material_count=r["material_count"]) for r in rows]
 
     def add_material(self, course_id: int, name: str, type: MaterialType, page_count: int) -> Material:
         """Called by MaterialIngestor. Material starts with ready=False."""
-        raise NotImplementedError("Owner: Lokesh - FR-01")
+        self._require_course(course_id)
+        if page_count < 1:
+            raise ValueError("A material must have at least one page or slide.")
+        if self.find_material_by_name(course_id, name) is not None:
+            raise ValueError(f'"{name}" is already in this course.')
+        material_type = MaterialType(type)
+        material_id = self.db.execute(
+            "INSERT INTO material (course_id, name, type, page_count, ready) VALUES (?, ?, ?, ?, 0)",
+            (course_id, name, material_type.value, page_count)).lastrowid
+        self.db.commit()
+        return Material(id=material_id, course_id=course_id, name=name, type=material_type,
+                        page_count=page_count, ready=False)
 
     def mark_ready(self, material_id: int) -> None:
-        raise NotImplementedError("Owner: Lokesh - FR-01")
+        """UC-01 step (6): the material is listed as ready for questions."""
+        if self.db.execute("UPDATE material SET ready = 1 WHERE id = ?", (material_id,)).rowcount == 0:
+            raise ValueError(f"No material {material_id}.")
+        self.db.commit()
+
+    def discard_unfinished_material(self, material_id: int) -> None:
+        """Undo add_material when an import fails before mark_ready (UC-01 postcondition: a file that was
+        not imported is not listed). A material already marked ready is never touched here; removing
+        one is FR-06 (remove_material)."""
+        self.db.execute("DELETE FROM material WHERE id = ? AND ready = 0", (material_id,))
+        self.db.commit()
 
     def list_materials(self, course_id: int) -> List[Material]:
-        raise NotImplementedError("Owner: Lokesh - UC step (2)")
+        """UC step (2): the course's materials, each with its page or slide count, in name order."""
+        self._require_course(course_id)
+        rows = self.db.execute(
+            "SELECT * FROM material WHERE course_id = ? ORDER BY name COLLATE NOCASE, id",
+            (course_id,)).fetchall()
+        return [self._material(r) for r in rows]
 
     def find_material_by_name(self, course_id: int, name: str) -> Optional[Material]:
-        """Used by FR-18 (replace on re-import, Shivansh)."""
-        raise NotImplementedError("Owner: Lokesh")
+        """Used by FR-18 (replace on re-import, Shivansh). Exact name match, as the schema's
+        UNIQUE (course_id, name) is; whether "lecture 5.pdf" should match "Lecture 5.pdf" is
+        Shivansh's should_replace rule, not this lookup."""
+        row = self.db.execute("SELECT * FROM material WHERE course_id = ? AND name = ?",
+                              (course_id, name)).fetchone()
+        return self._material(row) if row else None
+
+    def _require_course(self, course_id: int) -> None:
+        if self.db.execute("SELECT 1 FROM course WHERE id = ?", (course_id,)).fetchone() is None:
+            raise ValueError(f"No course {course_id}.")
+
+    @staticmethod
+    def _material(row) -> Material:
+        return Material(id=row["id"], course_id=row["course_id"], name=row["name"],
+                        type=MaterialType(row["type"]), page_count=row["page_count"], ready=bool(row["ready"]))
 
     # --- Pranab: FR-06, FR-17 --------------------------------------------------
     def remove_material(self, material_id: int) -> None:
