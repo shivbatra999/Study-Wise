@@ -7,7 +7,7 @@ Vectors come from RuntimeGateway.embed and are stored in the passage.vector colu
 
 import math
 from array import array
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Tuple
 
 from .domain import Passage, ScoredPassage
 from .ingest import PageText
@@ -99,3 +99,38 @@ class PassageIndex:
         # Highest score first; passage id breaks ties so results are repeatable.
         scored.sort(key=lambda s: (-s.score, s.passage.id))
         return scored[:k]
+
+    def sample_passages(self, course_id: int, material_ids: List[int], n: int) -> List[Tuple[Passage, str]]:
+        """Up to n passages from the chosen materials (UC-03 row 6b), shared across the materials and spread
+        over each one's pages.
+
+        A quiz has no question to rank by, so instead of find_relevant it takes pages across the selection.
+        The n slots are dealt round-robin to the chosen materials (a 3-page deck chosen with a 60-page deck still
+        gets its share), then each material's slots are spread evenly over its pages. Only ready materials in
+        the given course count (FR-07, FR-12). Returns (passage, material name) pairs in material and page order;
+        no runtime call.
+        """
+        if n <= 0 or not material_ids:
+            return []
+        rows = self.db.execute(
+            "SELECT p.id, p.material_id, p.page, p.text, m.name AS material_name "
+            "FROM passage p JOIN material m ON m.id = p.material_id "
+            f"WHERE m.course_id = ? AND m.ready = 1 AND p.material_id IN ({','.join('?' * len(material_ids))}) "
+            "ORDER BY m.id, p.page, p.id",
+            [course_id, *material_ids],
+        ).fetchall()
+        groups: List[list] = []
+        for r in rows:
+            if not groups or groups[-1][0]["material_id"] != r["material_id"]:
+                groups.append([])
+            groups[-1].append(r)
+
+        quotas = [0] * len(groups)
+        while sum(quotas) < n and any(q < len(g) for q, g in zip(quotas, groups)):
+            for i, g in enumerate(groups):
+                if sum(quotas) < n and quotas[i] < len(g):
+                    quotas[i] += 1
+
+        picked = [g[j * len(g) // q] for g, q in zip(groups, quotas) for j in range(q)]
+        return [(Passage(id=r["id"], material_id=r["material_id"], page=r["page"], text=r["text"]),
+                 r["material_name"]) for r in picked]

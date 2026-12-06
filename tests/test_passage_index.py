@@ -217,3 +217,49 @@ def test_P18_vectors_from_a_different_embedding_model_are_reported(store):
     PassageIndex(store, FakeRuntimeGateway()).add_passages(mat, [PageText(1, "cohesion")])
     with pytest.raises(IndexMismatch, match="Re-import"):
         PassageIndex(store, OtherModel()).find_relevant(course, "cohesion")
+
+
+# --- sample_passages (UC-03 row 6b) -------------------------------------------
+
+def test_P19_sample_shares_slots_across_materials_then_spreads_pages(store, index):
+    # Oracle: UC-03 row 6b, "passages from the chosen materials"; FR-12. 5 slots over two 5-page decks are dealt
+    # round-robin (A 3, B 2), then spread over each deck's pages: A pages 1, 2, 4 and B pages 1, 3. No runtime call.
+    course = _course(store, "C")
+    a = _material(store, course, "A.pdf", 5)
+    b = _material(store, course, "B.pdf", 5)
+    index.add_passages(a, [PageText(i, f"a{i}") for i in range(1, 6)])
+    index.add_passages(b, [PageText(i, f"b{i}") for i in range(1, 6)])
+    calls = index.gateway.embed_calls
+    picked = index.sample_passages(course, [a, b], 5)
+    assert [(name, p.page) for p, name in picked] == [("A.pdf", 1), ("A.pdf", 2), ("A.pdf", 4),
+                                                      ("B.pdf", 1), ("B.pdf", 3)]
+    assert index.gateway.embed_calls == calls
+
+
+def test_P21_small_deck_gets_its_share_next_to_a_large_one(store, index):
+    # Oracle: FR-12 / UC-03 step 3, the student chose both materials, so the quiz draws from both: a 3-page deck
+    # chosen with a 60-page deck gets 3 of 6 slots, and the 60-page deck's 3 are spread (pages 1, 21, 41).
+    course = _course(store, "C")
+    big = _material(store, course, "Big.pdf", 60)
+    small = _material(store, course, "Small.pdf", 3)
+    index.add_passages(big, [PageText(i, f"big {i}") for i in range(1, 61)])
+    index.add_passages(small, [PageText(i, f"small {i}") for i in range(1, 4)])
+    picked = index.sample_passages(course, [big, small], 6)
+    assert [(name, p.page) for p, name in picked] == [("Big.pdf", 1), ("Big.pdf", 21), ("Big.pdf", 41),
+                                                      ("Small.pdf", 1), ("Small.pdf", 2), ("Small.pdf", 3)]
+
+
+def test_P22_sample_skips_materials_not_ready(store, index):
+    # Oracle: FR-01 / UC-01, only a material "ready for questions" is used; a half-imported file is never quizzed.
+    course = _course(store, "C")
+    half = _material(store, course, "half.pdf", ready=False)
+    index.add_passages(half, [PageText(1, "text")])
+    assert index.sample_passages(course, [half], 3) == []
+
+
+def test_P20_sample_respects_course_and_selection(index, two_courses):
+    # Oracle: FR-07 and FR-12, only the selected course's chosen materials; fewer pages than n returns them all.
+    picked = index.sample_passages(two_courses["se"], [two_courses["design"], two_courses["war"]], 10)
+    assert [p.material_id for p, _ in picked] == [two_courses["design"]] * 2
+    assert index.sample_passages(two_courses["se"], [], 3) == []
+    assert index.sample_passages(two_courses["se"], [two_courses["design"]], 0) == []
