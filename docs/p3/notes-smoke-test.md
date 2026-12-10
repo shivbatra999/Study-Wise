@@ -57,9 +57,10 @@ citations. The run was repeated the same evening on the two benchmark decks (sec
    FR-04 correct, but FR-01, FR-03 and FR-05 also trace to UC-01 and FR-05 was one of the options. Another question,
    "What is the name of the external system that executes the local LLM runtime?", expects "Ollama runtime", while
    P2 names external systems by role. The QR-04 review of 30 questions will measure how often this happens.
-5. **Not built yet, shown as such.** Replacing a file on re-import (FR-18: `text_cleanup.should_replace` still says
-   no; once it says yes, #57 swaps the copies in one transaction), removing a material (FR-06: "This feature isn't available yet."), quiz
-   history (FR-17: the same message), and PowerPoint import (FR-02: "PowerPoint import is not available yet").
+5. **Not built yet, shown as such.** Removing a material (FR-06: "This feature isn't available yet."), quiz history
+   (FR-17: the same message), and PowerPoint import (FR-02: "PowerPoint import is not available yet"). *Update 9 Dec:*
+   replacing a file on re-import (FR-18) now works: Shivansh's `should_replace` follows the student's confirmation, and
+   #57 swaps the copies in one transaction (test N13 checks it end to end).
 6. **20-question quizzes are slow and come back short (UC-03 A7).** Measured by Nandhan on #48: one call for 20
    questions never finished in 300 s, so QuizService asks 5 per call; 20 asked gave 14 usable questions in 43 s.
    The page says how many were made.
@@ -104,6 +105,9 @@ gate), B06, B10, B12, B18.
    ligature comes out as a control character). B12 ("five levels of coupling", p. 8) is refused, the same miss S-01
    attributed to this page. `text_cleanup.normalize_ligatures` (Shivansh, R9) is still the pass-through default; this
    page and these strings are the real broken inputs its tests can use as oracles.
+   *Update 9 Dec:* fixed in `text_cleanup.normalize_ligatures` (Shivansh): the Unicode ligatures U+FB00 to U+FB06,
+   "Dles" as a whole word only, and "Wri\x0bng"; `tests/test_text_cleanup.py` uses these strings as oracles. Not yet
+   re-measured on the decks, so B12's refusal may or may not be gone.
 8. **QR-03 is not met yet on the preview (11 / 20 against 17).** Six questions are refused (defect 1's relevance
    check and gate, plus defect 7) and three cite a different page from the answer key. QR-01 and FR-09 pass with room
    to spare, so the remaining budget (13 s on the 18th-fastest answer) can go to retrieval fixes (smaller passages,

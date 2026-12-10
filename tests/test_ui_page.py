@@ -11,7 +11,10 @@ from fastapi.testclient import TestClient
 
 from studywise.api import create_app
 
-PAGE = (Path(__file__).resolve().parents[1] / "backend" / "studywise" / "static" / "index.html").read_text(encoding="utf-8")
+# The page holds a few non-ASCII characters (an arrow, a check mark). Read it as UTF-8 explicitly: without it, Windows
+# uses its own code page (cp1252) and the whole suite stops before any test runs.
+PAGE = (Path(__file__).resolve().parents[1] / "backend" / "studywise" / "static" / "index.html").read_text(
+    encoding="utf-8")
 
 
 def test_U1_backend_serves_the_page_at_root(settings, store, gateway):
