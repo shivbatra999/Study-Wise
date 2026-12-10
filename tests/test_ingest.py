@@ -2,8 +2,7 @@
 
 Each test names the requirement, use-case step or decision its expected result comes from.
 Real CourseLibrary and PassageIndex over an in-memory store; FakeRuntimeGateway for embeddings.
-A confirmed replacement needs text_cleanup.should_replace (Shivansh, FR-18) to say yes; while it is the safe default
-("never replace"), those tests stand in a rule that follows the student's confirmation.
+The N13 acceptance test exercises the real confirmation rule (FR-18); failure tests inject a rule.
 """
 
 import pytest
@@ -13,6 +12,7 @@ from fakes import FakeRuntimeGateway
 from pdf_factory import IMAGE, write_pdf
 from studywise import pptx_reader, text_cleanup
 from studywise.api import create_app
+from studywise.answer_service import AnswerService
 from studywise.domain import MaterialType
 from studywise.ingest import (ALREADY_IN_COURSE, NO_TEXT, NOT_SUPPORTED, AlreadyInCourse, ImportRejected,
                               MaterialIngestor, PageText)
@@ -156,10 +156,9 @@ def test_N12_confirmed_but_replace_rule_says_no(env, fixtures_dir, monkeypatch):
     assert err.value.can_replace is False
 
 
-def test_N13_confirmed_replacement_leaves_one_material_with_the_new_content(env, tmp_path, monkeypatch):
+def test_N13_confirmed_replacement_leaves_one_material_with_the_new_content(env, tmp_path, settings):
     # Oracle: FR-18 acceptance test, "after confirming, the course lists one 'Lecture 5.pdf' and answers cite the
     # new file".
-    monkeypatch.setattr(text_cleanup, "should_replace", lambda old, new, confirmed: confirmed)
     old = env["ingestor"].ingest(env["course"], write_pdf(tmp_path / "Lecture 5.pdf", ["Old coupling notes"])).material
     (tmp_path / "new").mkdir()
     new_file = write_pdf(tmp_path / "new" / "Lecture 5.pdf", ["New coupling notes", "New cohesion notes"])
@@ -169,6 +168,17 @@ def test_N13_confirmed_replacement_leaves_one_material_with_the_new_content(env,
     assert [(m.name, m.page_count) for m in listed] == [("Lecture 5.pdf", 2)]
     assert passages_of(env["store"], listed[0].id) == [(1, "New coupling notes"), (2, "New cohesion notes")]
     assert passages_of(env["store"], old.id) == []
+    env["gateway"].queue("YES", "New coupling notes [1].")
+    answer = AnswerService(PassageIndex(env["store"], env["gateway"]), env["gateway"], settings).ask(
+        env["course"], "New coupling notes")
+    assert not answer.no_material
+    assert answer.text == "New coupling notes [1]."
+    assert [(c.material_name, c.page) for c in answer.citations] == [("Lecture 5.pdf", 1)]
+    new_ids = {r[0] for r in env["store"].conn.execute(
+        "SELECT id FROM passage WHERE material_id = ?", (result.material.id,))}
+    assert all(c.passage_id in new_ids for c in answer.citations)
+    assert "New coupling notes" in env["gateway"].prompts[-1]
+    assert "Old coupling notes" not in env["gateway"].prompts[-1]
 
 
 def test_N14_replacement_that_cannot_complete_changes_nothing(env, tmp_path, monkeypatch):

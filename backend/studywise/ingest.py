@@ -74,6 +74,8 @@ def extract_pdf_pages(path: Path) -> List[PageText]:
         # those import normally. A PDF that needs a password to open is FR-16's case.
         if reader.is_encrypted and reader.decrypt("") == PasswordType.NOT_DECRYPTED:
             raise ImportRejected(path.name, CANNOT_OPEN)
+        from .pdf_font_cleanup import repair_pdf_font_maps
+        repair_pdf_font_maps(reader)
         return [PageText(page=n, text=page.extract_text() or "")
                 for n, page in enumerate(reader.pages, start=1)]
     except ImportRejected:

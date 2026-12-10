@@ -13,26 +13,6 @@ Study-Wise is a private, local-first AI study assistant designed to help student
 
 ---
 
-## Getting Started
-
-### Prerequisites
-Make sure you have the following installed on your machine:
-* Python 3.10 or higher
-* Node.js & npm
-* [Ollama](https://ollama.com/) (running locally)
-
-### 1. Set Up the Backend
-Open your terminal in the root project directory and run:
-
-```bash
-# Create and activate a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
-
-# Install required Python packages
-pip install -r backend/requirements.txt
-```
-
 ## Running Study-Wise (P3)
 
 Prerequisites: Python 3.10 or newer; Ollama with `llama3.2:3b` and `nomic-embed-text` pulled (only for real answers; tests do not need it).

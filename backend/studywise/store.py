@@ -175,12 +175,39 @@ class CourseLibrary:
     # --- Pranab: FR-06, FR-17 --------------------------------------------------
     def remove_material(self, material_id: int) -> None:
         """FR-06: after this, the material's passages are never used in answers or quizzes."""
-        raise NotImplementedError("Owner: Pranab - FR-06")
+        if self.db.execute("DELETE FROM material WHERE id = ?", (material_id,)).rowcount == 0:
+            raise ValueError(f"No material {material_id}.")
+        self.db.commit()
 
     def save_quiz_record(self, course_id: int, result: QuizResult, detail_json: str) -> int:
         """FR-17: keep a submitted quiz with the student's choices and score."""
-        raise NotImplementedError("Owner: Pranab - FR-17")
+        from datetime import datetime, timezone
+
+        self._require_course(course_id)
+        taken_at = datetime.now(timezone.utc).isoformat()
+        record_id = self.db.execute(
+            "INSERT INTO quiz_record (course_id, taken_at, number_correct, total, detail_json) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (course_id, taken_at, result.number_correct, result.total, detail_json),
+        ).lastrowid
+        self.db.commit()
+        return record_id
 
     def list_quiz_records(self, course_id: int) -> List[dict]:
         """FR-17: past quizzes for a course, newest first."""
-        raise NotImplementedError("Owner: Pranab - FR-17")
+        self._require_course(course_id)
+        rows = self.db.execute(
+            "SELECT taken_at, number_correct, total "
+            "FROM quiz_record WHERE course_id = ? "
+            "ORDER BY taken_at DESC, id DESC",
+            (course_id,),
+        ).fetchall()
+        return [
+            {
+                "taken_at": r["taken_at"],
+                "number_correct": r["number_correct"],
+                "total": r["total"],
+            }
+            for r in rows
+        ]
+        
