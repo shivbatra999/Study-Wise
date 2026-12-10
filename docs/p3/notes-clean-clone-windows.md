@@ -24,9 +24,38 @@ Full terminal output, from `git clone` to the running server: [clean-clone-windo
 
 - README: separate macOS/Linux and Windows (PowerShell) setup blocks; the Windows block runs one command per line and includes the execution-policy step.
 
-## Not covered by this run
+## Real runtime (Ollama), same clone, same day
 
-- Answers and quizzes with the real model: Ollama was not installed on this machine for this run. The real-runtime check of PowerPoint import and slide citations on Windows was done for PR #64 (see `data/ai-use-log.md`, 9 Dec 2026).
+Run after the clean-clone steps above, to check the whole system with the real model on this machine.
+
+| Item | Value |
+|---|---|
+| Machine | AMD Ryzen AI 7 PRO 450, 23.7 GB RAM (11 GB free at the start), Radeon 860M; Ollama used the CPU only (it reports no supported GPU) |
+| Runtime | Ollama 0.40.21 (installed with `winget install Ollama.Ollama`), `llama3.2:3b` and `nomic-embed-text` |
+| App | `main` at `7f088e1`, default settings (60 s request timeout), fresh `STUDYWISE_DATA_DIR`, port 8766 |
+| Material | `docs/p2/Study-Wise_P2_v1.0.pdf` (team-written, committed) and a `.pptx` made from it (one text box per page, 33 slides, not committed) |
+| How | A script calling the same HTTP API the page uses; questions are the ones in `notes-smoke-test.md`, so the results compare with Lokesh's 5 Dec run |
+
+| Step | Requirement | Result | Time |
+|---|---|---|---|
+| Import P2 PDF | FR-01, QR-02 | 33 pages, ready | 19.3 s |
+| "What is the default answer model, and why was the 8B model rejected?" (first question, includes model load) | FR-07, FR-08 | Correct: 3B model; 8B took 486 s to load and froze the laptop. Cites **p. 27**. The first sentence is muddled ("chosen ... due to its performance on a 3B-class model") | 55.1 s |
+| "What does LocalApi bind to, and why?" | FR-08 | 127.0.0.1, cites **p. 21**, but the reason is wrong: the same mistake as smoke-test defect 2 | 36.5 s |
+| "Who won the 2022 FIFA World Cup?" | FR-09 | "No material in this course covers this question." | 0.0 s |
+| 5-question quiz from the PDF | FR-10, FR-12 | 5 questions, 4 options each | 36.4 s |
+| Submit, first option each | FR-13, FR-14 | 3 / 5, every question shows its correct option and a page citation | 0.0 s |
+| Import the `.pptx` | FR-02 | 33 slides, ready | 16.2 s |
+| Same model question on the `.pptx` | FR-02, FR-08 | Correct, cites **slide 27** of `P2_as_slides.pptx` | 49.5 s |
+
+Findings:
+
+- **Answers take 36 to 55 s on this CPU-only laptop.** QR-01 asks for 90% within 20 s. This is not the QR-01 benchmark (different material, 3 questions), but it suggests QR-01 is not met without a supported GPU. The slowest answer, 55.1 s, was 5 s short of the default 60 s timeout, so a slower laptop would see timeouts.
+- **Ollama on Windows hung at "discovering available GPUs..."** right after install, so no request was answered. Stopping it and starting `ollama serve` with `OLLAMA_VULKAN=0` fixed it. Not retried with Vulkan on, so the cause is not confirmed.
+- Smoke-test defect 2 (right citation, wrong reason for the loopback binding) still happens on this machine.
+
+## Still to test
+
+- QR-01 and QR-03 on the benchmark set: the two lecture decks are instructor material, not committed, and not on this laptop.
 
 ## Other observations (no change in this PR)
 
