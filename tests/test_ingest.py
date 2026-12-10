@@ -168,10 +168,6 @@ def test_N13_confirmed_replacement_leaves_one_material_with_the_new_content(env,
     assert [(m.name, m.page_count) for m in listed] == [("Lecture 5.pdf", 2)]
     assert passages_of(env["store"], listed[0].id) == [(1, "New coupling notes"), (2, "New cohesion notes")]
     assert passages_of(env["store"], old.id) == []
-
-
-    from studywise.answer_service import AnswerService
-
     env["gateway"].queue("YES", "New coupling notes [1].")
     answer = AnswerService(PassageIndex(env["store"], env["gateway"]), env["gateway"], settings).ask(
         env["course"], "New coupling notes")
