@@ -4,6 +4,8 @@ Owner: Lavanya. Run: 10 December 2026, Windows 11 Pro (10.0.26200), Windows Powe
 
 Fresh `git clone` of `main` at `7f088e1` (after PR #65) into a new folder, following the README's "Running Study-Wise (P3)" steps exactly as written.
 
+Full terminal output, from `git clone` to the running server: [clean-clone-windows-terminal.txt](clean-clone-windows-terminal.txt) (copied unedited from the PowerShell window; it ends while the server is still running).
+
 ## Results
 
 | Step | Result |
