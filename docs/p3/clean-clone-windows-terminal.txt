@@ -1,0 +1,214 @@
+PS C:\Users\lavan> git clone https://github.com/shivbatra999/Study-Wise.git
+Cloning into 'Study-Wise'...
+remote: Enumerating objects: 638, done.
+remote: Counting objects: 100% (234/234), done.
+remote: Compressing objects: 100% (124/124), done.
+remote: Total 638 (delta 139), reused 133 (delta 97), pack-reused 404 (from 1)
+Receiving objects: 100% (638/638), 4.21 MiB | 9.64 MiB/s, done.
+Resolving deltas: 100% (257/257), done.
+PS C:\Users\lavan> cd Study-Wise
+PS C:\Users\lavan\Study-Wise> python -m venv .venv && source .venv/bin/activate
+At line:1 char:22
++ python -m venv .venv && source .venv/bin/activate
++                      ~~
+The token '&&' is not a valid statement separator in this version.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+
+PS C:\Users\lavan\Study-Wise> python -m venv .venv
+PS C:\Users\lavan\Study-Wise> source .venv/bin/activate
+source : The term 'source' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path
+was included, verify that the path is correct and try again.
+At line:1 char:1
++ source .venv/bin/activate
++ ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (source:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\lavan\Study-Wise> .venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1 : File C:\Users\lavan\Study-Wise\.venv\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system. For
+more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:1 char:1
++ .venv\Scripts\Activate.ps1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+PS C:\Users\lavan\Study-Wise> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+>> .venv\Scripts\Activate.ps1
+(.venv) PS C:\Users\lavan\Study-Wise> pip install -r requirements.txt
+Collecting fastapi<1,>=0.110 (from -r requirements.txt (line 2))
+  Downloading fastapi-0.166.0-py3-none-any.whl.metadata (27 kB)
+Collecting uvicorn>=0.29 (from -r requirements.txt (line 3))
+  Downloading uvicorn-0.56.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting python-multipart>=0.0.9 (from -r requirements.txt (line 4))
+  Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+Collecting pypdf>=4.2 (from -r requirements.txt (line 5))
+  Downloading pypdf-7.3.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting cryptography>=3.1 (from -r requirements.txt (line 6))
+  Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl.metadata (4.5 kB)
+Collecting python-pptx>=0.6.23 (from -r requirements.txt (line 7))
+  Downloading python_pptx-1.0.2-py3-none-any.whl.metadata (2.5 kB)
+Collecting pytest>=8 (from -r requirements.txt (line 10))
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pytest-cov>=5 (from -r requirements.txt (line 11))
+  Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+Collecting httpx>=0.27 (from -r requirements.txt (line 12))
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting starlette>=1.6.0 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting anyio>=4.1.0 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting pydantic>=2.9.0 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting typing-extensions>=4.8.0 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting typing-inspection>=0.4.2 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting opentelemetry-api>=1.44.0 (from fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+Collecting click>=7.0 (from uvicorn>=0.29->-r requirements.txt (line 3))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting h11>=0.8 (from uvicorn>=0.29->-r requirements.txt (line 3))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting cffi>=2.0.0 (from cryptography>=3.1->-r requirements.txt (line 6))
+  Downloading cffi-2.1.1-cp312-cp312-win_amd64.whl.metadata (2.6 kB)
+Collecting Pillow>=3.3.2 (from python-pptx>=0.6.23->-r requirements.txt (line 7))
+  Downloading pillow-13.0.0-cp312-cp312-win_amd64.whl.metadata (9.3 kB)
+Collecting XlsxWriter>=0.5.7 (from python-pptx>=0.6.23->-r requirements.txt (line 7))
+  Downloading xlsxwriter-3.3.5-py3-none-any.whl.metadata (3.2 kB)
+Collecting lxml>=3.1.0 (from python-pptx>=0.6.23->-r requirements.txt (line 7))
+  Downloading lxml-6.2.1-cp312-cp312-win_amd64.whl.metadata (4.7 kB)
+Collecting colorama>=0.4 (from pytest>=8->-r requirements.txt (line 10))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting iniconfig>=2 (from pytest>=8->-r requirements.txt (line 10))
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest>=8->-r requirements.txt (line 10))
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest>=8->-r requirements.txt (line 10))
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest>=8->-r requirements.txt (line 10))
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting coverage>=7.10.6 (from coverage[toml]>=7.10.6->pytest-cov>=5->-r requirements.txt (line 11))
+  Downloading coverage-7.18.0-cp312-cp312-win_amd64.whl.metadata (8.5 kB)
+Collecting certifi (from httpx>=0.27->-r requirements.txt (line 12))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx>=0.27->-r requirements.txt (line 12))
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting idna (from httpx>=0.27->-r requirements.txt (line 12))
+  Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography>=3.1->-r requirements.txt (line 6))
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi<1,>=0.110->-r requirements.txt (line 2))
+  Downloading pydantic_core-2.50.5-cp312-cp312-win_amd64.whl.metadata (6.7 kB)
+Downloading fastapi-0.166.0-py3-none-any.whl (161 kB)
+Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Downloading pypdf-7.3.1-py3-none-any.whl (437 kB)
+Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 10.3 MB/s eta 0:00:00
+Downloading python_pptx-1.0.2-py3-none-any.whl (472 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading cffi-2.1.1-cp312-cp312-win_amd64.whl (185 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Downloading coverage-7.18.0-cp312-cp312-win_amd64.whl (233 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading idna-3.21-py3-none-any.whl (69 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading lxml-6.2.1-cp312-cp312-win_amd64.whl (4.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 3.7 MB/s eta 0:00:00
+Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp312-cp312-win_amd64.whl (7.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.3/7.3 MB 13.6 MB/s eta 0:00:00
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.5-cp312-cp312-win_amd64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 18.4 MB/s eta 0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 15.7 MB/s eta 0:00:00
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading xlsxwriter-3.3.5-py3-none-any.whl (192 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Installing collected packages: XlsxWriter, typing-extensions, python-multipart, pypdf, pygments, pycparser, pluggy, Pillow, packaging, lxml, iniconfig, idna, h11, coverage, colorama, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, python-pptx, pytest, pydantic-core, opentelemetry-api, httpcore, cffi, anyio, starlette, pytest-cov, pydantic, httpx, cryptography, fastapi
+Successfully installed Pillow-13.0.0 XlsxWriter-3.3.5 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 colorama-0.4.6 coverage-7.18.0 cryptography-51.0.1 fastapi-0.166.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.21 iniconfig-2.3.1 lxml-6.2.1 opentelemetry-api-1.46.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pypdf-7.3.1 pytest-9.2.0 pytest-cov-7.1.0 python-multipart-0.0.34 python-pptx-1.0.2 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.56.0
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: python.exe -m pip install --upgrade pip
+(.venv) PS C:\Users\lavan\Study-Wise> python -m pytest --cov --cov-config=.coveragerc
+.......................................................................................................................................................... [ 49%]
+.......................................................................................................................................................... [ 98%]
+......                                                                                                                                                     [100%]
+======================================================================= warnings summary ========================================================================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lavan\Study-Wise\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================================== tests coverage =========================================================================
+_______________________________________________________ coverage: platform win32, python 3.12.10-final-0 ________________________________________________________
+
+Name                                    Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------
+backend\studywise\__init__.py               0      0      0      0   100%
+backend\studywise\__main__.py               8      8      2      0     0%   3-16
+backend\studywise\answer_service.py        62      0     16      0   100%
+backend\studywise\api.py                  109      1      2      0    99%   93
+backend\studywise\config.py                23      1      0      0    96%   47
+backend\studywise\domain.py                69      0      0      0   100%
+backend\studywise\ingest.py                71      5     10      1    93%   76, 81-84
+backend\studywise\passage_index.py         67      0     26      0   100%
+backend\studywise\pdf_font_cleanup.py      41      1     22      1    97%   58
+backend\studywise\pptx_reader.py           36      0     14      0   100%
+backend\studywise\quiz_checker.py          13      1      8      1    90%   23
+backend\studywise\quiz_service.py         124      0     44      0   100%
+backend\studywise\runtime_gateway.py       74      0     14      0   100%
+backend\studywise\store.py                 94      0     18      0   100%
+backend\studywise\text_cleanup.py           8      0      0      0   100%
+-----------------------------------------------------------------------------------
+TOTAL                                     799     17    176      3    98%
+314 passed, 1 warning in 21.78s
+(.venv) PS C:\Users\lavan\Study-Wise> cd backend
+>> python -m studywise
+INFO:     Started server process [17316]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60349 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61275 - "GET /api/courses HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61275 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60349 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51120 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54533 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60854 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56377 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56430 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51249 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51247 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51250 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51252 - "GET /api/courses HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63141 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62645 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53472 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63862 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63360 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53177 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55271 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55788 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59473 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59736 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51833 - "GET /api/runtime-status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/runtime-status HTTP/1.1" 200 OK
