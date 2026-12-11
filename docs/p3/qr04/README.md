@@ -42,3 +42,29 @@ Judge each one on its own.
 QR-03 does, write down who did it and which rows changed.
 
 Open the CSV in Excel, Numbers or Google Sheets, and save it back as CSV (UTF-8).
+
+## Result, 10 Dec 2026: 13 / 30, QR-04 not met
+
+Reviewer 1: Lokesh. Reviewer 2: Nandhan. Each reviewed alone.
+
+| | Count |
+|---|---|
+| Both reviewers marked valid | 11 |
+| Both marked not valid | 10 |
+| Disagreed | 9 (Q02, Q05, Q10, Q14, Q15, Q16, Q19, Q23, Q30) |
+| **Final valid, after settling the disagreements** | **13 / 30** (pass: 24) |
+
+**How disagreements were settled.** Only two team members were available, so there was no third reviewer. Lokesh
+(reviewer 1) settled all nine using his own marks: Q15 and Q16 valid, the other seven not valid. Nandhan's original
+marks are kept in the `reviewer_2_*` columns. Counted strictly as "both reviewers marked valid", the result is
+11 / 30. Either count is well below 24, so the outcome doesn't depend on how the disagreements were settled.
+
+**Why questions failed, from the reviewers' notes:**
+- **Two or more defensible options:** near-duplicate wording (Q04, Q20, Q26), or more than one true statement (Q06,
+  Q09, Q24, Q28).
+- **Wrong key:** Q05 and Q29, both about trust zones, and Q17.
+- **The cited page doesn't answer the question:** Q10, Q19, Q30 and others.
+
+The ADR-05 checks (`quiz_checker.py`) catch malformed questions (wrong option count, blank or identical options, bad
+indexes). They can't catch options that differ only in punctuation, a wrong key, or a question the page doesn't
+answer. Those need either a stronger model (ADR-04) or a second model check.
