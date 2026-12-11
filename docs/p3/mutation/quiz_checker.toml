@@ -1,0 +1,8 @@
+[cosmic-ray]
+module-path = "backend/studywise/quiz_checker.py"
+timeout = 60.0
+excluded-modules = []
+test-command = "python -m pytest -x -q -p no:cacheprovider -p no:warnings -o addopts= tests"
+
+[cosmic-ray.distributor]
+name = "local"
