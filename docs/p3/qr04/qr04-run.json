@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-10",
+  "answer_model": "llama3.2:3b",
+  "machine": "Darwin arm64",
+  "code": "e0eb3b3",
+  "sources": [
+    {
+      "file": "Study-Wise_P2_v1.0.pdf",
+      "pages": 33,
+      "asked": 30,
+      "collected": 30,
+      "sha256": "01a55f2f5d6cbae5358ea4f27cb384f91f4b5f56dbe8d672f0ba28a7105fdc52"
+    }
+  ],
+  "questions": 30
+}
