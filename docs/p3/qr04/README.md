@@ -43,21 +43,20 @@ QR-03 does, write down who did it and which rows changed.
 
 Open the CSV in Excel, Numbers or Google Sheets, and save it back as CSV (UTF-8).
 
-## Result, 10 Dec 2026: 13 / 30, QR-04 not met
+## Result, 10 Dec 2026: 11 / 30, QR-04 not met
 
 Reviewer 1: Lokesh. Reviewer 2: Nandhan. Each reviewed alone.
 
 | | Count |
 |---|---|
-| Both reviewers marked valid | 11 |
+| Both reviewers marked valid | **11 / 30** (pass: 24) |
 | Both marked not valid | 10 |
 | Disagreed | 9 (Q02, Q05, Q10, Q14, Q15, Q16, Q19, Q23, Q30) |
-| **Final valid, after settling the disagreements** | **13 / 30** (pass: 24) |
 
-**How disagreements were settled.** Only two team members were available, so there was no third reviewer. Lokesh
-(reviewer 1) settled all nine using his own marks: Q15 and Q16 valid, the other seven not valid. Nandhan's original
-marks are kept in the `reviewer_2_*` columns. Counted strictly as "both reviewers marked valid", the result is
-11 / 30. Either count is well below 24, so the outcome doesn't depend on how the disagreements were settled.
+**The result is 11 / 30.** QR-04's measure counts a question only when both reviewers agree it is valid, so
+`agreed_valid` is Y only where both said Y, and every disagreement counts as not valid. There was no third reviewer.
+Settling the nine disagreements would not change the outcome: with reviewer 1's marks it would be 13 / 30, and even
+with every disagreement counted as valid it would be 20 / 30, both below 24.
 
 **Why questions failed, from the reviewers' notes:**
 - **Two or more defensible options:** near-duplicate wording (Q04, Q20, Q26), or more than one true statement (Q06,
