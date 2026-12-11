@@ -111,12 +111,14 @@ def create_app(settings: Optional[Settings] = None, gateway: Optional[RuntimeGat
         return [m.__dict__ for m in library.list_materials(course_id)]
 
     @app.post("/api/courses/{course_id}/materials", status_code=201)
-    async def import_material(course_id: int, file: UploadFile = File(...),
+    def import_material(course_id: int, file: UploadFile = File(...),
                               replace_existing: bool = Form(False)):
+        # Not async: reading and indexing a file takes seconds, and on the event loop it would freeze every other
+        # request until it finished.
         name = Path(file.filename or "upload").name  # never trust a client path
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / name
-            path.write_bytes(await file.read())
+            path.write_bytes(file.file.read())
             result = ingestor.ingest(course_id, path, replace_existing=replace_existing)
         return {"material": result.material.__dict__ if result.material else None,
                 "replaced": result.replaced}

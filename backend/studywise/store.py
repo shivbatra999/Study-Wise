@@ -6,6 +6,7 @@ Design: ADR-03 (one SQLite file on the device), FR-05 (survives restart).
 """
 
 import sqlite3
+import threading
 from pathlib import Path
 from typing import List, Optional
 
@@ -43,17 +44,71 @@ CREATE TABLE IF NOT EXISTS quiz_record (    -- FR-17 (Pranab)
 """
 
 
+class _Result:
+    """What one statement returned: its rows, already read, plus rowcount and lastrowid."""
+
+    def __init__(self, cursor):
+        self._rows = iter(cursor.fetchall())
+        self.rowcount, self.lastrowid = cursor.rowcount, cursor.lastrowid
+
+    def __iter__(self):
+        return self._rows
+
+    def fetchone(self):
+        return next(self._rows, None)
+
+    def fetchall(self):
+        return list(self._rows)
+
+
+class _SharedConnection:
+    """The one SQLite connection, safe to use from several requests at once.
+
+    LocalApi answers each request on its own thread, and they all share this connection. Two statements running on it
+    at the same moment made SQLite fail ("bad parameter or other API misuse") or return the wrong rows, so a lock lets
+    one run at a time, and its rows are read before the lock is released. No model call happens inside the lock."""
+
+    def __init__(self, conn):
+        self._conn, self._lock = conn, threading.RLock()
+
+    def execute(self, sql, params=()):
+        with self._lock:
+            return _Result(self._conn.execute(sql, params))
+
+    def executemany(self, sql, rows):
+        rows = list(rows)
+        with self._lock:
+            return _Result(self._conn.executemany(sql, rows))
+
+    def transaction(self):
+        """Hold the lock across several statements, so no other request's commit or rollback lands between them."""
+        return self._lock
+
+    def commit(self):
+        with self._lock:
+            self._conn.commit()
+
+    def rollback(self):
+        with self._lock:
+            self._conn.rollback()
+
+    def close(self):
+        with self._lock:
+            self._conn.close()
+
+
 class LocalStore:
     """Opens the database file and creates the schema. Pass ':memory:' in tests."""
 
     def __init__(self, db_path):
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
-        self.conn.row_factory = sqlite3.Row
-        self.conn.execute("PRAGMA foreign_keys = ON")
-        self.conn.executescript(SCHEMA)
-        self.conn.commit()
+        conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.executescript(SCHEMA)
+        conn.commit()
+        self.conn = _SharedConnection(conn)
 
     def close(self) -> None:
         self.conn.close()
@@ -118,19 +173,20 @@ class CourseLibrary:
 
         This does not call remove_material (FR-06, Pranab) because that commits on its own, which would open a
         window where both copies could be lost; it deletes the row the same way the schema does for any removal."""
-        try:
-            gone = self.db.execute("DELETE FROM material WHERE id = ? AND ready = 1", (old_id,)).rowcount
-            renamed = self.db.execute("UPDATE material SET name = ?, ready = 1 WHERE id = ? AND ready = 0",
-                                      (name, new_id)).rowcount
-            if gone != 1 or renamed != 1:
-                raise ValueError(f"Cannot replace material {old_id} with {new_id}.")
-            self.db.commit()
-        except sqlite3.IntegrityError:
-            self.db.rollback()
-            raise ValueError(f'"{name}" is already in this course.')
-        except BaseException:
-            self.db.rollback()
-            raise
+        with self.db.transaction():
+            try:
+                gone = self.db.execute("DELETE FROM material WHERE id = ? AND ready = 1", (old_id,)).rowcount
+                renamed = self.db.execute("UPDATE material SET name = ?, ready = 1 WHERE id = ? AND ready = 0",
+                                          (name, new_id)).rowcount
+                if gone != 1 or renamed != 1:
+                    raise ValueError(f"Cannot replace material {old_id} with {new_id}.")
+                self.db.commit()
+            except sqlite3.IntegrityError:
+                self.db.rollback()
+                raise ValueError(f'"{name}" is already in this course.')
+            except BaseException:
+                self.db.rollback()
+                raise
 
     def discard_unfinished_material(self, material_id: int) -> None:
         """Undo add_material when an import fails before mark_ready (UC-01 postcondition: a file that was
