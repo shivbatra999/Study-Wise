@@ -458,7 +458,8 @@ class Scene {
     // the camera glides and the owl flies; both end exactly on the island
     this.cam += (this.target - this.cam) * (1 - Math.exp(-dt * 4.2)); if (Math.abs(this.target - this.cam) < .002) this.cam = this.target;
     const gap = this.target - this.bird, stepBy = Math.max(1.05, Math.abs(gap) * 1.6) * dt, flying = Math.abs(gap) > .0001;
-    if (flying) { this.facing = gap > 0 ? 1 : -1; this.bird = Math.abs(gap) <= stepBy ? this.target : this.bird + Math.sign(gap) * stepBy; }
+    if (flying) { this.facing = gap > 0 ? -1 : 1;   // the owl is drawn looking left, so mirror it to fly right
+      this.bird = Math.abs(gap) <= stepBy ? this.target : this.bird + Math.sign(gap) * stepBy; }
 
     // one scale for all islands, so they can be compared
     const tallest = Math.max(1.2, ...this.courses.map(q => this.topOf(q))), under = 1.9, room = Math.max(60, hgt - this.topPad - this.bottomPad);
@@ -486,7 +487,7 @@ class Scene {
     const a = Math.floor(this.bird), f = this.bird - a, A = perch(a), B = f ? perch(a + 1) : A, mix = i => A[i] + (B[i] - A[i]) * f, u = mix(2);
     const lift = Math.sin(Math.PI * f) * u * 2.2 + (flying ? Math.sin(t * 9) * u * .08 : 0);
     c.save(); c.translate(mix(0), mix(1) - lift); c.scale(this.facing, 1);
-    if (flying) c.rotate(.1 * Math.sin(Math.PI * f));
+    if (flying) c.rotate(-.1 * Math.sin(Math.PI * f));
     new Iso(c, 0, 0, u).owl(0, 0, 0, 1.05, t, flying ? "fly" : this.pose);
     c.restore();
   }
