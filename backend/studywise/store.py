@@ -80,6 +80,10 @@ class _SharedConnection:
         with self._lock:
             return _Result(self._conn.executemany(sql, rows))
 
+    def transaction(self):
+        """Hold the lock across several statements, so no other request's commit or rollback lands between them."""
+        return self._lock
+
     def commit(self):
         with self._lock:
             self._conn.commit()
@@ -169,19 +173,20 @@ class CourseLibrary:
 
         This does not call remove_material (FR-06, Pranab) because that commits on its own, which would open a
         window where both copies could be lost; it deletes the row the same way the schema does for any removal."""
-        try:
-            gone = self.db.execute("DELETE FROM material WHERE id = ? AND ready = 1", (old_id,)).rowcount
-            renamed = self.db.execute("UPDATE material SET name = ?, ready = 1 WHERE id = ? AND ready = 0",
-                                      (name, new_id)).rowcount
-            if gone != 1 or renamed != 1:
-                raise ValueError(f"Cannot replace material {old_id} with {new_id}.")
-            self.db.commit()
-        except sqlite3.IntegrityError:
-            self.db.rollback()
-            raise ValueError(f'"{name}" is already in this course.')
-        except BaseException:
-            self.db.rollback()
-            raise
+        with self.db.transaction():
+            try:
+                gone = self.db.execute("DELETE FROM material WHERE id = ? AND ready = 1", (old_id,)).rowcount
+                renamed = self.db.execute("UPDATE material SET name = ?, ready = 1 WHERE id = ? AND ready = 0",
+                                          (name, new_id)).rowcount
+                if gone != 1 or renamed != 1:
+                    raise ValueError(f"Cannot replace material {old_id} with {new_id}.")
+                self.db.commit()
+            except sqlite3.IntegrityError:
+                self.db.rollback()
+                raise ValueError(f'"{name}" is already in this course.')
+            except BaseException:
+                self.db.rollback()
+                raise
 
     def discard_unfinished_material(self, material_id: int) -> None:
         """Undo add_material when an import fails before mark_ready (UC-01 postcondition: a file that was
