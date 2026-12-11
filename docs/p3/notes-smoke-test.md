@@ -57,10 +57,12 @@ citations. The run was repeated the same evening on the two benchmark decks (sec
    FR-04 correct, but FR-01, FR-03 and FR-05 also trace to UC-01 and FR-05 was one of the options. Another question,
    "What is the name of the external system that executes the local LLM runtime?", expects "Ollama runtime", while
    P2 names external systems by role. The QR-04 review of 30 questions will measure how often this happens.
-5. **Not built yet, shown as such.** Removing a material (FR-06: "This feature isn't available yet."), quiz history
-   (FR-17: the same message), and PowerPoint import (FR-02: "PowerPoint import is not available yet"). *Update 9 Dec:*
-   replacing a file on re-import (FR-18) now works: Shivansh's `should_replace` follows the student's confirmation, and
-   #57 swaps the copies in one transaction (test N13 checks it end to end).
+5. **Not built at the time of this run, shown as such.** Removing a material (FR-06), quiz history (FR-17),
+   PowerPoint import (FR-02) and replacing a file on re-import (FR-18) answered "This feature isn't available yet." or
+   a clear refusal, never a crash. *Update 10 Dec:* all four are now built: FR-18 and R9 by Shivansh (8374086),
+   FR-06 and FR-17 by Pranab (#63), FR-02 and FR-16 by Lavanya (#64), and the full ADR-05 quiz checks by Malik (#67).
+   Lavanya's Windows clean-clone run (`notes-clean-clone-windows.md`) imported a `.pptx` and got a correct answer
+   citing the right slide with the real model.
 6. **20-question quizzes are slow and come back short (UC-03 A7).** Measured by Nandhan on #48: one call for 20
    questions never finished in 300 s, so QuizService asks 5 per call; 20 asked gave 14 usable questions in 43 s.
    The page says how many were made.
