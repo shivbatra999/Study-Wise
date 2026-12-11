@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Iterable, Iterator, List
 
 from pptx import Presentation  # MIT (CON-04)
-from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.shapes.group import GroupShape
 from pypdf import PasswordType, PdfReader  # BSD-3 (CON-04)
 
 from .ingest import CANNOT_OPEN, ImportRejected, PageText
@@ -24,7 +24,9 @@ def _shape_texts(shapes: Iterable) -> Iterator[str]:
     """Yield the text of every shape, in the slide's shape order: text frames (titles, bullets, text boxes),
     every cell of a table (row by row), and the shapes inside a group (groups can be nested)."""
     for shape in shapes:
-        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+        # isinstance, not shape.shape_type: shape_type raises NotImplementedError for a shape with no txBox flag and
+        # no geometry (some other tools save text boxes like that), which would reject a readable deck (test D14).
+        if isinstance(shape, GroupShape):
             yield from _shape_texts(shape.shapes)
         elif shape.has_text_frame:
             yield shape.text_frame.text
