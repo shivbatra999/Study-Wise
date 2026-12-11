@@ -73,23 +73,20 @@
   #runtime ol { margin: .5rem 0 .75rem; padding-left: 1.4rem; } #runtime .btn { color: var(--ink); }
 
   /* home */
-  .home { display: grid; grid-template-columns: minmax(0,1fr) 400px; min-height: calc(100vh - var(--top)); }
-  .stage { position: relative; overflow: hidden; min-height: 620px; }
+  .stage { position: relative; overflow: hidden; height: calc(100vh - var(--top)); min-height: 520px; }
   .stage canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero { position: relative; z-index: 3; padding: clamp(1.25rem,3.2vw,2.75rem); max-width: 660px; pointer-events: none; }
-  .hero h1 { font-size: clamp(2.7rem,5.2vw,4.9rem); line-height: .9; text-wrap: balance; }
+  .hero { position: relative; z-index: 3; padding: clamp(1.25rem,3.2vw,2.75rem); max-width: 600px; pointer-events: none; }
+  .hero h1 { font-size: clamp(2.7rem,4.6vw,4.4rem); line-height: .9; text-wrap: balance; }
   .hero mark { background: linear-gradient(var(--yellow),var(--yellow)) 0 82%/100% 38% no-repeat; color: inherit; }
   :root[data-theme="night"] .hero mark { background-image: linear-gradient(#a8741b,#a8741b); }
-  .hero p { font-size: 1.12rem; max-width: 34ch; margin: 1rem 0 0; }
-  .sign { position: absolute; left: 0; top: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; max-width: 190px; padding: .35rem .75rem; background: var(--paper); border: var(--b); border-radius: 8px; box-shadow: var(--sh-s); text-decoration: none; font: 800 1.1rem/1.1 var(--display); cursor: pointer; white-space: nowrap; }
-  .sign span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .sign small { font: 400 .8rem/1.2 var(--text); color: var(--muted); }
-  .sign:hover, .sign.hover { background: var(--yellow); color: #11241b; } .sign:hover small, .sign.hover small { color: #11241b; } .sign.new { background: var(--orange); color: #11241b; }
-  .rail { padding: 1.75rem 1.75rem 1.75rem .5rem; display: flex; flex-direction: column; gap: 1.5rem; z-index: 5; }
+  .hero p { font-size: 1.12rem; width: fit-content; max-width: 35ch; margin: .9rem 0 0 -.6rem; padding: .2rem .6rem; background: var(--ground); border-radius: 8px; }
+  .stage canvas.world { touch-action: pan-y; }
+  .how { position: absolute; z-index: 4; right: 1.75rem; top: 1.75rem; width: 350px; }
+  .deck { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 0 1.25rem 1.25rem; display: grid; justify-items: center; gap: .9rem; pointer-events: none; } .deck > * { pointer-events: auto; }
+  .fly { display: flex; align-items: center; gap: 1rem; width: min(100%,820px); } .btn.arrow { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--yellow); color: #11241b; padding: 0; } .btn.arrow svg { width: 30px; height: 30px; }
+  .plaque { flex: 1; min-width: 0; padding: 1rem 1.25rem; } .plaque h2 { font-size: 1.9rem; margin: 0 0 .2rem; } .plaque form h2 { font-size: 1.4rem; margin-bottom: .6rem; } .plaque .msg { margin-top: .6rem; }
+  .tabs { display: flex; gap: .5rem; max-width: 100%; overflow-x: auto; padding: 2px; scrollbar-width: none; position: relative; } .tab { flex: none; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid var(--line); border-radius: 99px; background: var(--paper); padding: .25rem .85rem; font-weight: 700; font-size: .9rem; cursor: pointer; } .tab:hover { background: var(--yellow); color: #11241b; } .tab.on { background: var(--ink); color: var(--paper); } .tabs :focus-visible { outline-offset: -3px; }
   .new-course { display: flex; gap: .6rem; } .new-course .btn { flex: none; }
-  .courses { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  .courses a { display: flex; align-items: center; gap: .8rem; padding: .6rem .7rem; border: var(--b); border-radius: 8px; background: var(--paper-2); text-decoration: none; }
-  .courses a:hover { background: var(--yellow); color: #11241b; } .courses a:hover .muted { color: inherit; }
-  .courses b { font: 800 1.25rem/1.1 var(--display); overflow-wrap: anywhere; }
   .spine { flex: none; width: 16px; align-self: stretch; min-height: 34px; border: 2px solid var(--line); border-radius: 3px; }
   .steps3 { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: .8rem; }
   .steps3 li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: .75rem; align-items: start; }
@@ -138,6 +135,7 @@
   .pick label:has(:checked) { box-shadow: var(--sh-s); background: var(--good-bg); } .pick label:has(:focus-visible) { outline: 3px solid var(--orange); outline-offset: 3px; } .pick input { width: 20px; height: 20px; accent-color: var(--green); flex: none; }
   .count { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1rem; } .count output { font: 800 4rem/1 var(--display); min-width: 4.6rem; font-variant-numeric: tabular-nums; } .count input { flex: 1; accent-color: var(--orange); height: 30px; min-width: 0; }
   .progress { display: flex; gap: 6px; margin-bottom: 1.25rem; } .progress button { flex: 1; min-width: 0; height: 22px; border: 2px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; padding: 0; } .progress button.done { background: var(--green); } .progress button.now { background: var(--orange); transform: scaleY(1.35); }
+  legend:focus { outline: none; }
   .card-q { padding: clamp(1.25rem,3vw,2.25rem); animation: pop .22s ease-out; } .card-q legend, .qtext { font: 800 clamp(1.5rem,2.5vw,2.1rem)/1.15 var(--display); padding: 0; margin-bottom: 1.25rem; overflow-wrap: anywhere; } fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .opts { display: grid; gap: .75rem; } .opt { position: relative; display: flex; align-items: center; gap: .9rem; padding: .75rem .9rem; border: var(--b); border-radius: var(--r); background: var(--paper-2); cursor: pointer; overflow-wrap: anywhere; transition: transform .08s, box-shadow .08s; }
   .opt input { position: absolute; opacity: 0; } .opt > b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: var(--b); border-radius: 8px; background: var(--paper); font: 800 1.15rem/1 var(--display); }
@@ -152,11 +150,11 @@
   @keyframes pop { from { opacity: 0; transform: translateY(10px); } }
 
   @media (max-width: 980px) {
-    .home { grid-template-columns: 1fr; } .rail { padding: 0 1.25rem 2rem; } .stage { min-height: 600px; }
     .course { grid-template-columns: minmax(0,1fr); padding: 1.1rem; gap: 1.25rem; } .side { position: static; } .side canvas { height: 180px; }
     .nav { grid-template-columns: repeat(3,1fr); gap: .5rem; } .nav .btn { justify-content: center; font-size: 1.05rem; padding: .7rem .3rem; } .ask { min-height: 50vh; }
   }
-  @media (max-width: 620px) { .sign { display: none; } .stage { min-height: 520px; } header { padding: 0 .8rem; gap: .5rem; } .chip.local { display: none; } .brand { font-size: 1.4rem; } .brand canvas { width: 40px; height: 40px; } .chip { padding: .25rem .6rem; } .score { grid-template-columns: 1fr; } .files li { flex-wrap: wrap; } .composer { flex-wrap: wrap; } .composer .btn { flex: 1; } }
+  @media (max-width: 1080px) { .how { display: none; } }
+  @media (max-width: 620px) { .stage { min-height: 640px; } .fly { flex-wrap: wrap; justify-content: center; gap: .7rem 1.5rem; } .plaque { order: -1; flex: 1 0 100%; } .btn.arrow { width: 54px; height: 54px; } .plaque .btn { padding: .5rem .8rem; } .plaque .row > .grow { flex-basis: 100%; } header { padding: 0 .8rem; gap: .5rem; } .chip.local { display: none; } .brand { font-size: 1.4rem; } .brand canvas { width: 40px; height: 40px; } .chip { padding: .25rem .6rem; } .score { grid-template-columns: 1fr; } .files li { flex-wrap: wrap; } .composer { flex-wrap: wrap; } .composer .btn { flex: 1; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .dots::after { content: "..."; } }
 </style>
 </head>
@@ -243,16 +241,17 @@ async function api(method, url, body, opts = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The study island: an isometric drawing on a canvas. It shows real data: one tower per course, one book per
+// The study island: an isometric drawing on a canvas. It shows real data: one island per course, one book per
 // imported file (thicker for more pages), and a laptop whose screen is lit only while the local AI is ready.
-// Decoration only for assistive technology: every course is also a normal link in the list beside it.
+// Decoration only for assistive technology: every course is also a normal button or link.
 // ---------------------------------------------------------------------------------------------
 
 const BOOKS = ["#e8542f", "#0f8a55", "#2f78d6", "#f2b01e", "#7d4bb8", "#14a3a3", "#d63b6a"];
 const bookColor = id => BOOKS[id % BOOKS.length];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const isNight = () => document.documentElement.dataset.theme === "night";
+const isNight = () => !alwaysDay && document.documentElement.dataset.theme === "night";
 let aiReady = null;
+let alwaysDay = false;   // the logo and tab icon keep their day colours
 
 const shadeCache = new Map();
 /** A colour darkened by f; at night also mixed towards navy. */
@@ -304,9 +303,22 @@ class Iso {
       c.fillText(name.length > 15 ? name.slice(0, 14) + "…" : name, w / 2, h * .52, w * .66);
     });
   }
-  tree(x, y, s, col) {
+  tree(x, y, s, col, kind) {
+    if (kind === "cactus") {
+      const arm = (dx, dy, z, h) => this.box(x + dx * s - .13 * s, y + dy * s - .13 * s, z * s, .26 * s, .26 * s, h * s, col);
+      arm(-.42, 0, .6, .6); this.box(x - .42 * s, y - .1 * s, .55 * s, .3 * s, .22 * s, .22 * s, col);
+      this.box(x - .2 * s, y - .2 * s, 0, .4 * s, .4 * s, 1.6 * s, col);
+      this.box(x + .12 * s, y - .1 * s, .85 * s, .3 * s, .22 * s, .22 * s, col); arm(.42, 0, .9, .55);
+      return;
+    }
+    if (kind === "round") {
+      this.box(x - .11 * s, y - .11 * s, 0, .22 * s, .22 * s, .7 * s, "#8a5a34");
+      this.box(x - .55 * s, y - .55 * s, .6 * s, 1.1 * s, 1.1 * s, .75 * s, col); this.box(x - .36 * s, y - .36 * s, 1.35 * s, .72 * s, .72 * s, .42 * s, col);
+      return;
+    }
     this.box(x - .12 * s, y - .12 * s, 0, .24 * s, .24 * s, .5 * s, "#8a5a34");
-    [[1.1, .45], [.84, .95], [.54, 1.45]].forEach(([w, z]) => this.box(x - w * s / 2, y - w * s / 2, z * s, w * s, w * s, .5 * s, col));
+    [[1.1, .45], [.84, .95], [.54, 1.45]].forEach(([w, z]) => this.box(x - w * s / 2, y - w * s / 2, z * s, w * s, w * s, kind === "snow" ? .36 * s : .5 * s, col));
+    if (kind === "snow") this.box(x - .27 * s, y - .27 * s, 1.81 * s, .54 * s, .54 * s, .16 * s, "#ffffff");
   }
   lamp(x, y) {
     this.box(x - .06, y - .06, 0, .12, .12, 1.5, "#33473e");
@@ -327,17 +339,23 @@ class Iso {
       c.fillStyle = "#0b2417"; c.fillRect(.78, .64, .64, .5); c.fillStyle = "#ffe04a"; c.fillRect(1.04, .78, .12, .22);
     });
   }
-  /** The owl. Poses: idle, think, happy, sad. */
+  /** The owl. Poses: idle, think, happy, sad, fly. */
   owl(x, y, z, k, t, pose) {
     const b = (dx, dy, dz, w, d, h, col) => this.box(x + (dx - w / 2) * k, y + (dy - d / 2) * k, z + dz * k, w * k, d * k, h * k, col);
     if (pose === "happy") z += Math.abs(Math.sin(t * 6)) * .45 * k;
+    const wing = side => {   // flapping, from the shoulder out to the tip
+      const e = side * .46, up = Math.sin(t * 15) * .62, at = (dx, dy, dz) => [x + dx * k, y + dy * k, z + dz * k];
+      this.poly([at(e, -.2, .86), at(e + side * .6, -.3, .9 + up * .6), at(e + side * 1.15, 0, .8 + up), at(e + side * .6, .34, .72 + up * .6), at(e, .26, .6)], shade(side < 0 ? "#8a4f2a" : "#7a4423", 1));
+    };
+    if (pose === "fly") wing(-1);
     b(-.22, .16, 0, .24, .34, .12, "#ff8126"); b(.22, .16, 0, .24, .34, .12, "#ff8126");
     b(0, 0, .1, .92, .74, .82, "#a65f33");
     this.faceY(x - .46 * k, y + .37 * k, z + .92 * k, c => {
       c.scale(k, k); c.fillStyle = shade("#ffe9c9", 1); c.beginPath(); c.ellipse(.46, .46, .3, .34, 0, 0, 7); c.fill();
       c.strokeStyle = shade("#c98a56", 1); c.lineWidth = .045; for (const [a, v] of [[.32, .36], [.6, .36], [.46, .52], [.32, .66], [.6, .66]]) { c.beginPath(); c.arc(a, v, .07, 0, Math.PI); c.stroke(); }
     });
-    this.faceX(x + .46 * k, y + .37 * k, z + .88 * k, c => { c.scale(k, k); c.fillStyle = shade("#5f3217", 1); c.beginPath(); c.ellipse(.36, .36, .2, .34, 0, 0, 7); c.fill(); });
+    if (pose === "fly") wing(1);
+    else this.faceX(x + .46 * k, y + .37 * k, z + .88 * k, c => { c.scale(k, k); c.fillStyle = shade("#5f3217", 1); c.beginPath(); c.ellipse(.36, .36, .2, .34, 0, 0, 7); c.fill(); });
     const tilt = pose === "think" ? Math.sin(t * 2) * .04 : 0;
     b(tilt, 0, .92, 1.06, .86, .68, "#c27a45");
     this.faceY(x + (tilt - .53) * k, y + .43 * k, z + 1.6 * k, c => {
@@ -360,125 +378,161 @@ class Iso {
 /** Draw the owl alone on a small square canvas (logo, favicon). */
 function drawLogo(cv) {
   const c = cv.getContext("2d"), s = cv.width; c.clearRect(0, 0, s, s);
+  alwaysDay = true;
   new Iso(c, s * .5, s * .8, s * .37).owl(0, 0, 0, 1, 1, "idle");
+  alwaysDay = false;
 }
 
+// Every class gets its own island; the look depends on the course id, so it stays the same.
+const THEMES = [
+  { grass: "#6cc486", tile: "#7bd095", soil: ["#a97b4f", "#8d6440", "#7a5636"], tree: "pine", cols: ["#1d8f58", "#2aa567", "#157347"] },   // forest
+  { grass: "#f0a9bd", tile: "#f7bccb", soil: ["#a3666f", "#8a525c", "#74434d"], tree: "round", cols: ["#ff7fa5", "#ffa9c1", "#f2608c"] },   // blossom
+  { grass: "#ecc77d", tile: "#f5d797", soil: ["#c98850", "#b06f3c", "#935a2f"], tree: "cactus", cols: ["#2f9b61", "#3fb274", "#278452"] },  // desert
+  { grass: "#dfeef7", tile: "#f3fafe", soil: ["#8ea3b5", "#758b9e", "#617688"], tree: "snow", cols: ["#2f7d7a", "#3c9490", "#276a68"] },    // snow
+  { grass: "#c9b458", tile: "#d6c36d", soil: ["#97633d", "#7f5030", "#6a4227"], tree: "round", cols: ["#ff8126", "#e8542f", "#f2b01e"] },   // autumn
+];
+const themeOf = c => c.kind === "new" ? { ...THEMES[0], grass: "#b9d8c6", tile: "#c8e3d3" } : THEMES[(c.id - 1) % THEMES.length];
+const LAND = 7, MID = LAND / 2;   // every island is 7 by 7 units, with the tower in the middle
+
 class Scene {
-  /** courses: [{id, name, materials}]. single: one course's tower, otherwise the whole island. */
-  constructor(canvas, { courses, single = false, topPad = 0, onOpen = null }) {
-    Object.assign(this, { canvas, single, topPad, onOpen, pose: "idle", signs: [], hits: [], hover: null, lift: {}, born: new Map(), t0: performance.now() });
+  /** courses: [{id, name, materials}]; {kind: "new"} is the empty island for adding one.
+   *  With several, they sit side by side and go() flies the owl from one to the next. */
+  constructor(canvas, { courses, at = 0, topPad = 12, bottomPad = 12, onMove = null, onOpen = null }) {
+    Object.assign(this, { canvas, topPad, bottomPad, onMove, onOpen, pose: "idle", hits: [], born: new Map(), t0: performance.now(), last: performance.now(), facing: 1 });
     this.setCourses(courses, true);
+    // Positions count islands from the first; with three or more they wrap round, so they may go past either end.
+    this.target = at; this.cam = at; this.bird = reduced || !onMove ? at : at - .9;   // on the home screen the owl flies in
     this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(canvas);
-    canvas.addEventListener("pointermove", e => {
-      const id = this.hit(e);
-      if (id !== this.hover) { this.hover = id; canvas.style.cursor = id ? "pointer" : ""; this.signs.forEach(s => s.el.classList.toggle("hover", s.id === id)); if (reduced) this.draw(); }
-    });
-    canvas.addEventListener("pointerleave", () => { this.hover = null; this.signs.forEach(s => s.el.classList.remove("hover")); });
-    canvas.addEventListener("click", e => { const id = this.hit(e); if (id && onOpen) onOpen(id); });
-    const loop = () => { if (this.dead || !canvas.isConnected && this.drawn) return this.stop(); this.draw(); if (!reduced) requestAnimationFrame(loop); };
+    if (onMove) this.listen();
+    const loop = () => { if (this.dead) return; if (!canvas.isConnected) { if (this.drawn) this.stop(); else requestAnimationFrame(loop); return; } this.draw(); if (!reduced) requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
-  stop() { this.dead = true; this.ro.disconnect(); }
-  hit(e) {
-    const r = this.canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    const h = [...this.hits].reverse().find(q => x > q.l && x < q.r && y > q.t && y < q.b);
-    return h ? h.id : null;
+  listen() {
+    const cv = this.canvas; let start = null;
+    const at = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return this.hits.find(q => x > q.l && x < q.r && y > q.t && y < q.b) || null; };
+    cv.addEventListener("pointermove", e => { cv.style.cursor = at(e) ? "pointer" : ""; });
+    cv.addEventListener("pointerdown", e => { start = [e.clientX, e.clientY]; });
+    cv.addEventListener("pointercancel", () => { start = null; });
+    cv.addEventListener("pointerup", e => {
+      if (!start) return;
+      const dx = e.clientX - start[0], dy = e.clientY - start[1]; start = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) return this.go(dx < 0 ? 1 : -1);   // swipe
+      const hit = Math.abs(dx) + Math.abs(dy) < 10 && at(e);
+      if (hit) hit.k === this.target ? this.onOpen(this.index) : this.go(hit.k - this.target);
+    });
   }
+  stop() { this.dead = true; this.ro.disconnect(); clearTimeout(this.poseTimer); }
+  get n() { return this.courses.length; }
+  get index() { return ((this.target % this.n) + this.n) % this.n; }
+  /** Fly on by `step` islands. Two islands swap back and forth; three or more go round. */
+  go(step) {
+    if (this.n < 2 || !step) return;
+    if (this.n === 2) step = this.target === 0 ? 1 : -1;
+    this.target += step;
+    if (reduced) { this.cam = this.bird = this.target; this.draw(); }
+    this.onMove(this.index);
+  }
+  goTo(i) { let d = i - this.index; if (this.n > 2) { if (d > this.n / 2) d -= this.n; if (d < -this.n / 2) d += this.n; } this.go(d); }
   setPose(p, ms) { this.pose = p; clearTimeout(this.poseTimer); if (ms) this.poseTimer = setTimeout(() => { this.pose = "idle"; if (reduced) this.draw(); }, ms); if (reduced) this.draw(); }
   setCourses(courses, first) {
     const now = performance.now(); let n = 0;
-    for (const c of courses) for (const m of c.materials) if (!this.born.has(m.id)) this.born.set(m.id, now + (first ? 150 : 0) + 90 * n++);  // new books drop in
+    for (const c of courses) for (const m of c.materials || []) if (!this.born.has(m.id)) this.born.set(m.id, now + (first ? 150 : 0) + 90 * n++);  // new books drop in
     this.courses = courses;
-    const cells = [...courses.map(c => ({ kind: "course", id: c.id, course: c }))];
-    if (!this.single) { cells.length = Math.min(cells.length, 10); cells.push({ kind: "new", id: "new" }, { kind: "laptop" }); }
-    const cols = cells.length <= 1 ? 1 : cells.length <= 4 ? 2 : cells.length <= 9 ? 3 : 4, rows = Math.ceil(cells.length / cols), C = this.single ? 3.6 : 4.3, M = this.single ? .7 : 1.4;
-    const grid = []; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) grid.push([i, j]);
-    grid.sort((a, b) => a[0] + a[1] - b[0] - b[1] || a[0] - b[0]);   // tall towers at the back, the laptop in front
-    const spots = cells.length === 3 ? [grid[0], grid[1], grid[3]] : grid;
-    cells.forEach((cell, k) => { cell.x = M + (spots[k][0] + .5) * C; cell.y = M + (spots[k][1] + .5) * C; });
-    this.cells = cells; this.W = cols * C + 2 * M; this.D = rows * C + 2 * M;
-    this.owlCell = cells.filter(c => c.kind === "course").sort((a, b) => b.course.materials.length - a.course.materials.length)[0] || cells[0];
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const greens = ["#1d8f58", "#2aa567", "#157347", "#ff8f3a"];
-    this.decor = [];
-    const tree = (x, y, s) => { const col = greens[Math.floor(rnd() * 4)]; this.decor.push({ x, y, draw: g => g.tree(x, y, s, col) }); };
-    if (this.single) { tree(.7, .8, .8); tree(this.W - .7, .8, .65); tree(.75, this.D - .8, .55); }
-    else {
-      for (let x = .8; x < this.W - .5; x += 1.7) tree(x, .7 + rnd() * .3, .75 + rnd() * .4);
-      for (let y = 2.4; y < this.D - .5; y += 1.7) tree(.7 + rnd() * .3, y, .75 + rnd() * .4);
-      for (let k = 2.6; k < this.W - 1; k += 3.4) tree(k, this.D - .7, .45 + rnd() * .15);
-      for (const [x, y] of [[this.W - .6, 1.2], [this.W - .6, this.D - .6], [1.2, this.D - .6], [this.W / 2, this.D / 2]]) this.decor.push({ x, y, draw: g => g.lamp(x, y) });
-      const used = new Set(cells.map(c => c.x + "," + c.y));
-      for (const [i, j] of grid) { const x = M + (i + .5) * C, y = M + (j + .5) * C; if (!used.has(x + "," + y)) { tree(x - .7, y - .5, 1); tree(x + .8, y + .2, .8); tree(x - .2, y + .9, .7); } }
-    }
     if (reduced) requestAnimationFrame(() => this.draw());
   }
   bookH(m) { return Math.min(.85, .4 + Math.log10(Math.max(1, m.page_count)) * .2); }
-  tower(cell) { return cell.course.materials.slice(0, 9); }
+  /** At most nine books are drawn; the course card always gives the real number. */
+  books(c) { return (c.materials || []).slice(0, 9); }
+  topOf(c) { return this.books(c).reduce((s, m) => s + this.bookH(m), .25); }
+
   draw() {
     const cv = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, hgt = cv.clientHeight;
     if (!w || !hgt) return;
     this.drawn = true;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hgt * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr); }
-    const c = cv.getContext("2d"), now = performance.now(), t = reduced ? 1 : (now - this.t0) / 1000;
+    const c = cv.getContext("2d"), now = performance.now(), t = reduced ? 1 : (now - this.t0) / 1000, dt = Math.min(.05, (now - this.last) / 1000);
+    this.last = now;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, hgt);
-    const { W, D } = this, peak = Math.max(2, ...this.cells.map(k => k.course ? this.tower(k).reduce((s, m) => s + this.bookH(m), 0) + (k === this.owlCell ? 2.75 : .6) - (k.x + k.y) / 2 : 0));
-    const under = this.single ? 1.1 : 1.9, spanX = (W + D) * .866, spanY = (W + D) / 2 + peak + under;
-    const u = Math.min((w - 24) / spanX, (hgt - this.topPad - 24) / spanY, 66);
-    const bob = reduced ? 0 : Math.sin(t * 1.1) * u * .07;
-    const g = new Iso(c, w / 2 - (W - D) * .866 * u / 2, this.topPad + (hgt - this.topPad - spanY * u) / 2 + peak * u + bob, u);
-    if (!this.single) this.sky(c, w, hgt, u, t);
-    // the island: hanging rocks, soil, then grass
-    [[.25, .5], [.55, .9], [.8, .4]].forEach(([f, k]) => { g.box(W * f - .5, D - 1.2, -under - k * .6, 1, 1, 1, "#7a5636"); g.box(W - 1.2, D * f - .5, -under - k * .7, 1, 1, 1, "#7a5636"); });
-    g.box(.25, .25, -under, W - .5, D - .5, under - .9, "#8d6440"); g.box(.1, .1, -.95, W - .2, D - .2, .6, "#a97b4f"); g.box(0, 0, -.35, W, D, .35, "#6cc486");
-    for (let x = 0; x < W - .01; x += 1) for (let y = (Math.floor(x) % 2); y < D - .01; y += 2) g.poly([[x, y, 0], [Math.min(W, x + 1), y, 0], [Math.min(W, x + 1), Math.min(D, y + 1), 0], [x, Math.min(D, y + 1), 0]], shade("#7bd095", 1), false);
-    g.poly([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], null);
+    if (this.onMove) this.sky(c, w, hgt, t);
 
+    // the camera glides and the owl flies; both end exactly on the island
+    this.cam += (this.target - this.cam) * (1 - Math.exp(-dt * 4.2)); if (Math.abs(this.target - this.cam) < .002) this.cam = this.target;
+    const gap = this.target - this.bird, stepBy = Math.max(1.05, Math.abs(gap) * 1.6) * dt, flying = Math.abs(gap) > .0001;
+    if (flying) { this.facing = gap > 0 ? 1 : -1; this.bird = Math.abs(gap) <= stepBy ? this.target : this.bird + Math.sign(gap) * stepBy; }
+
+    // one scale for all islands, so they can be compared
+    const tallest = Math.max(1.2, ...this.courses.map(q => this.topOf(q))), under = 1.9, room = Math.max(60, hgt - this.topPad - this.bottomPad);
+    const u = Math.max(6, Math.min(room / (MID + under + Math.max(tallest + 2.6, 5.2)), w * .94 / (LAND * 1.732), 56));
+    const ground = hgt - this.bottomPad - (MID + under) * u, spread = Math.max(LAND * 1.732 * u * .9, w * .47);
+    const iso = k => {
+      const off = k - this.cam, away = Math.min(1, Math.abs(off)), s = u * (1 - .34 * away), bob = reduced ? 0 : Math.sin(t * 1.1 + k * 1.7) * s * .07;
+      return new Iso(c, w / 2 + off * spread, ground + away * u * 1.1 + bob - MID * s, s);
+    };
     this.hits = [];
-    const things = [...this.decor, ...this.cells.map(k => ({ x: k.x, y: k.y, draw: () => this.cell(g, k, t, now) }))];
-    things.sort((a, b) => a.x + a.y - b.x - b.y).forEach(k => k.draw(g));
-    for (const s of this.signs) { const k = this.cells.find(q => q.id === s.id); if (!k) continue; const [x, y] = g.p(k.x + 1.15, k.y + 1.15, 0); s.el.style.transform = "translate(" + x.toFixed(1) + "px," + (y - 4).toFixed(1) + "px) translate(-50%,-30%)"; }
+    const lo = Math.ceil(this.cam - 1.7), hi = Math.floor(this.cam + 1.7), seen = [];
+    for (let k = lo; k <= hi; k++) if (this.n > 2 || (k >= 0 && k < this.n)) seen.push(k);
+    seen.sort((a, b) => Math.abs(b - this.cam) - Math.abs(a - this.cam));   // the nearest island last, on top
+    for (const k of seen) {
+      const q = this.courses[((k % this.n) + this.n) % this.n], g = iso(k);
+      if (g.ox + LAND * g.u < -40 || g.ox - LAND * g.u > w + 40) continue;
+      this.island(g, q, t, now, this.pose === "think" && k === Math.round(this.bird));
+      this.hits.unshift({ k, l: g.ox - LAND * .866 * g.u, r: g.ox + LAND * .866 * g.u, t: g.p(MID, MID, this.topOf(q) + 1)[1], b: g.p(LAND, LAND, -1)[1] });
+    }
+    this.owlAt(c, iso, t, flying);
   }
-  sky(c, w, hgt, u, t) {
-    if (isNight()) { c.fillStyle = "#dbe9ff"; for (let i = 0; i < 60; i++) { const x = (i * 197.3) % w, y = (i * i * 31.7) % (hgt * .7), s = 1 + i % 3; c.globalAlpha = .35 + .4 * Math.abs(Math.sin(t * .8 + i)); c.fillRect(x, y, s, s); } c.globalAlpha = 1; return; }
-    for (const [i, y, s] of [[0, .3, 1], [1, .82, 1.25], [2, .58, .8]]) {
-      const x = ((t * (7 + i * 3) + i * w * .42) % (w + 260)) - 130, Y = hgt * y;
+  /** The owl, on its tower or on an arc between two. */
+  owlAt(c, iso, t, flying) {
+    const perch = k => { const q = this.courses[((k % this.n) + this.n) % this.n], g = iso(k), d = q.kind === "new" ? .75 : 0; return [...g.p(MID - d, MID - d, this.topOf(q)), g.u]; };
+    const a = Math.floor(this.bird), f = this.bird - a, A = perch(a), B = f ? perch(a + 1) : A, mix = i => A[i] + (B[i] - A[i]) * f, u = mix(2);
+    const lift = Math.sin(Math.PI * f) * u * 2.2 + (flying ? Math.sin(t * 9) * u * .08 : 0);
+    c.save(); c.translate(mix(0), mix(1) - lift); c.scale(this.facing, 1);
+    if (flying) c.rotate(.1 * Math.sin(Math.PI * f));
+    new Iso(c, 0, 0, u).owl(0, 0, 0, 1.05, t, flying ? "fly" : this.pose);
+    c.restore();
+  }
+  sky(c, w, hgt, t) {
+    if (isNight()) { c.fillStyle = "#dbe9ff"; for (let i = 0; i < 70; i++) { const x = (((i * 197.3 - this.cam * (20 + i % 3 * 22)) % w) + w) % w, y = (i * i * 31.7) % (hgt * .8), s = 1 + i % 3; c.globalAlpha = .35 + .4 * Math.abs(Math.sin(t * .8 + i)); c.fillRect(x, y, s, s); } c.globalAlpha = 1; return; }
+    for (const [i, y, s] of [[0, .28, 1], [1, .7, 1.25], [2, .13, .75], [3, .5, .9]]) {
+      const full = w + 260, x = (((t * (6 + i * 3) + i * w * .31 + w * .12 - this.cam * (50 + i * 35)) % full) + full) % full - 130, Y = hgt * y;
       const puffs = [[-34, 0, 17], [-8, -11, 25], [23, -3, 20], [44, 4, 12]];
       const shape = grow => { c.beginPath(); for (const [dx, dy, r] of puffs) { c.moveTo(x + dx * s + r * s + grow, Y + dy * s); c.arc(x + dx * s, Y + dy * s, r * s + grow, 0, 7); } c.rect(x - 34 * s - grow, Y - grow, 78 * s + grow * 2, 17 * s + grow * 2); c.fill(); };
       c.fillStyle = INK(); shape(2.2); c.fillStyle = "#fff"; shape(0);
     }
   }
-  cell(g, k, t, now) {
-    const { x, y } = k;
-    if (k.kind === "laptop") return g.laptop(x, y);
-    if (k.kind === "new") {
-      g.box(x - 1.3, y - 1.3, 0, 2.6, 2.6, .18, this.hover === "new" ? "#ffe04a" : "#d9efe1");
+  island(g, q, t, now, thinking) {
+    const th = themeOf(q), [s1, s2, s3] = th.soil, L = LAND;
+    [[.25, .5], [.55, .9], [.8, .4]].forEach(([f, k]) => { g.box(L * f - .5, L - 1.2, -1.5 - k * .6, 1, 1, .7, s3); g.box(L - 1.2, L * f - .5, -1.5 - k * .7, 1, 1, .7, s3); });
+    g.box(.25, .25, -1.5, L - .5, L - .5, .6, s2); g.box(.1, .1, -.95, L - .2, L - .2, .6, s1); g.box(0, 0, -.35, L, L, .35, th.grass);
+    for (let x = 0; x < L; x++) for (let y = x % 2; y < L; y += 2) g.poly([[x, y, 0], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0]], shade(th.tile, 1), false);
+    g.poly([[0, 0, 0], [L, 0, 0], [L, L, 0], [0, L, 0]], null);
+
+    const things = [[.8, .8, .9], [2.5, .7, 1], [4.3, .75, .8], [5.9, .8, 1.05], [.75, 2.5, .85], [.8, 4.3, 1.05], [.75, 6, .7], [5.1, 6.4, .5], [2.2, 6.3, .5]]
+      .map(([x, y, s], i) => ({ x, y, draw: () => g.tree(x, y, s, th.cols[(i * 2 + (q.id || 0)) % 3], th.tree) }));
+    things.push({ x: 6.4, y: 1.7, draw: () => g.lamp(6.4, 1.7) }, { x: .7, y: 6.6, draw: () => g.lamp(1.3, 6.5) }, { x: MID, y: MID, draw: () => this.tower(g, q, t, now, thinking) });
+    if (q.kind !== "new") things.push({ x: 5.75, y: 5, draw: () => g.laptop(5.75, 5) });
+    things.sort((a, b) => a.x + a.y - b.x - b.y).forEach(k => k.draw());
+  }
+  tower(g, q, t, now, thinking) {
+    const x = MID, y = MID;
+    if (q.kind === "new") {
+      g.box(x - 1.45, y - 1.45, 0, 2.9, 2.9, .25, "#f4ead6");
       // a plus sign, turned 45 degrees on the ground so it reads upright on screen
-      const q = .15, r = .5, v = 1.5, plus = [[-r, -q], [-q, -q], [-q, -r], [q, -r], [q, -q], [r, -q], [r, q], [q, q], [q, r], [-q, r], [-q, q], [-r, q]];
-      g.poly(plus.map(([a, b]) => [x + .25 + a + b * v, y + .25 - a + b * v, .19]), shade("#ff8126", 1, true));
-      this.mark(g, k, 1.2);
-      if (this.owlCell === k) g.owl(x - .7, y - .7, .18, .95, t, this.pose);
-      return;
+      const a = .15, r = .5, v = 1.5, plus = [[-r, -a], [-a, -a], [-a, -r], [a, -r], [a, -a], [r, -a], [r, a], [a, a], [a, r], [-a, r], [-a, a], [-r, a]];
+      return g.poly(plus.map(([p, s]) => [x + .4 + p + s * v, y + .4 - p + s * v, .26]), shade("#ff8126", 1, true));
     }
     g.box(x - 1.45, y - 1.3, 0, 2.9, 2.6, .25, "#f4ead6");
-    const papers = this.pose === "think" && k === this.owlCell ? [0, 1, 2, 3, 4, 5, 6].map(i => { const a = t * 1.5 + i * .9; return { a, px: x + Math.cos(a) * 1.95, py: y + Math.sin(a) * 1.95, pz: 1.2 + i * .42 + Math.sin(t * 2 + i) * .25 }; }) : [];
-    const paper = q => { const s = .3, e = .4, ca = Math.cos(q.a), sa = Math.sin(q.a); g.poly([[-s, -e], [s, -e], [s, e], [-s, e]].map(([p, r], i) => [q.px + p * ca - r * sa, q.py + p * sa + r * ca, q.pz + (i < 2 ? .16 : 0)]), shade("#ffffff", 1, true)); };
-    papers.filter(q => q.px + q.py < x + y).forEach(paper);
-    const key = k.id, want = this.hover === key && !this.single ? 1 : 0;
-    this.lift[key] = reduced ? want : (this.lift[key] || 0) + (want - (this.lift[key] || 0)) * .16;
-    let z = .25, top = z;
-    this.tower(k).forEach((m, i) => {
-      const H = this.bookH(m), age = reduced ? 9 : (now - this.born.get(m.id)) / 520, n = Math.max(0, Math.min(1, age));
-      const b = n < 1 ? 1 - bounce(n) : 0, j = (m.id * 37 % 11 - 5) * .022;
-      if (n > 0) g.book(x - 1 + j, y - .85 - j, z + b * 7, 2, 1.7, H, bookColor(m.id), m.name.replace(/\.[^.]+$/, ""));
-      z += H + this.lift[key] * .22; if (n > 0) top = z;
+    const papers = thinking ? [0, 1, 2, 3, 4, 5, 6].map(i => { const a = t * 1.5 + i * .9; return { a, px: x + Math.cos(a) * 1.95, py: y + Math.sin(a) * 1.95, pz: 1.2 + i * .42 + Math.sin(t * 2 + i) * .25 }; }) : [];
+    const paper = k => { const s = .3, e = .4, ca = Math.cos(k.a), sa = Math.sin(k.a); g.poly([[-s, -e], [s, -e], [s, e], [-s, e]].map(([p, r], i) => [k.px + p * ca - r * sa, k.py + p * sa + r * ca, k.pz + (i < 2 ? .16 : 0)]), shade("#ffffff", 1, true)); };
+    papers.filter(k => k.px + k.py < x + y).forEach(paper);
+    let z = .25;
+    this.books(q).forEach(m => {
+      const H = this.bookH(m), n = reduced ? 1 : Math.max(0, Math.min(1, (now - this.born.get(m.id)) / 520)), j = (m.id * 37 % 11 - 5) * .022;
+      if (n > 0) g.book(x - 1 + j, y - .85 - j, z + (1 - bounce(n)) * 7, 2, 1.7, H, bookColor(m.id), m.name.replace(/\.[^.]+$/, ""));
+      z += H;
     });
-    if (!k.course.materials.length) g.poly([[x - .6, y - .8, .26], [x + .6, y - .8, .26], [x + .6, y + .8, .26], [x - .6, y + .8, .26]], shade("#ffffff", 1));
-    this.mark(g, k, top);
-    if (k === this.owlCell) g.owl(x, y, top, this.single ? 1.05 : .95, t, this.pose);
-    papers.filter(q => q.px + q.py >= x + y).forEach(paper);
+    if (!this.books(q).length) g.poly([[x - .6, y - .8, .26], [x + .6, y - .8, .26], [x + .6, y + .8, .26], [x - .6, y + .8, .26]], shade("#ffffff", 1));
+    papers.filter(k => k.px + k.py >= x + y).forEach(paper);
   }
-  mark(g, k, top) { const [l] = g.p(k.x - 1.4, k.y + 1.3, 0), [r] = g.p(k.x + 1.4, k.y - 1.3, 0), [, tt] = g.p(k.x - 1, k.y - 1, top), [, b] = g.p(k.x + 1.3, k.y + 1.3, 0); this.hits.push({ id: k.id, l, r, t: tt, b }); }
 }
 function bounce(n) { const q = 7.5625, d = 2.75; if (n < 1 / d) return q * n * n; if (n < 2 / d) return q * (n -= 1.5 / d) * n + .75; if (n < 2.5 / d) return q * (n -= 2.25 / d) * n + .9375; return q * (n -= 2.625 / d) * n + .984375; }
 
@@ -503,7 +557,7 @@ function confetti() {
 const ICONS = {
   ask: "M4 5h16v11H11l-5 4v-4H4z", quiz: "M5 12l4 4L19 6", files: "M6 3h8l4 4v14H6zM14 3v4h4", plus: "M12 5v14M5 12h14",
   moon: "M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z", sun: "M12 8a4 4 0 1 0 .01 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19",
-  send: "M5 12h14M13 6l6 6-6 6", up: "M12 16V4M6 10l6-6 6 6M4 20h16", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  send: "M5 12h14M13 6l6 6-6 6", right: "M5 12h14M13 6l6 6-6 6", left: "M19 12H5M11 6l-6 6 6 6", up: "M12 16V4M6 10l6-6 6 6M4 20h16", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
 };
 function icon(name) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -588,6 +642,9 @@ function pose(p, ms) { if (scene) scene.setPose(p, ms); }
 function route() {
   if (askController) { askController.abort(); askController = null; }
   visit++;
+  homeKeys = pickOption = null;
+  const dialog = document.getElementById("dialog");
+  if (dialog.open) dialog.close();   // Back while a question is open counts as Cancel
   scrollTo(0, 0);
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (parts[0] === "course" && /^\d+$/.test(parts[1] || "")) return showCourse(Number(parts[1]), parts[2]);
@@ -597,8 +654,11 @@ window.addEventListener("hashchange", route);
 const courseUrl = (id, tab) => "#/course/" + id + "/" + tab;
 
 // ---------------------------------------------------------------------------------------------
-// Step (0): the island of courses, with FR-04 create
+// Step (0): the courses, one island each, with FR-04 create
 // ---------------------------------------------------------------------------------------------
+
+let lastIsland = null;  // the course whose island was showing, to come back to
+let homeKeys = null;    // arrow keys: set while the islands are on screen
 
 async function showHome() {
   const mine = visit;
@@ -606,49 +666,68 @@ async function showHome() {
   let courses;
   try {
     courses = await api("GET", "/api/courses");
-    // One at a time: LocalStore has a single SQLite connection, and overlapping requests can fail on it.
     for (const c of courses) c.materials = await api("GET", "/api/courses/" + c.id + "/materials");
   } catch (err) { if (mine === visit) { setScene(null); app.replaceChildren(h("div", { style: "padding:2rem" }, msg("error", err.message))); } return; }
   if (mine !== visit) return;
 
+  const islands = [...courses, { kind: "new", materials: [] }];
+  const found = courses.findIndex(c => c.id === lastIsland), start = found >= 0 ? found : 0;
+  const dest = c => courseUrl(c.id, c.materials.length ? "ask" : "materials");
+  const pagesOf = c => c.materials.length ? plural(c.materials.length, "file", "files") + ", " + plural(c.materials.reduce((s, m) => s + m.page_count, 0), "page", "pages") : "No files yet";
+
   const status = h("div", { "aria-live": "polite" });
   const nameInput = h("input", { type: "text", id: "course-name", placeholder: "Like CS 3354", maxlength: "200", autocomplete: "off" });
-  const form = h("form", { class: "panel", onsubmit: async (e) => {
+  const form = h("form", { onsubmit: async (e) => {
       e.preventDefault();
       const name = nameInput.value.trim();
       if (!name) { status.replaceChildren(msg("error", "Please type a name for the course.")); nameInput.focus(); return; }
-      try { location.hash = courseUrl((await api("POST", "/api/courses", { name })).id, "materials"); }
-      catch (err) { status.replaceChildren(msg("error", err.message)); }
+      create.disabled = true;
+      try { const c = await api("POST", "/api/courses", { name }); lastIsland = c.id; location.hash = courseUrl(c.id, "materials"); }
+      catch (err) { status.replaceChildren(msg("error", err.message)); create.disabled = false; }
     } },
-    h("h2", {}, h("label", { for: "course-name" }, courses.length ? "Add a course" : "Create your first course")),
-    h("div", { class: "new-course" }, nameInput, h("button", { class: "btn hot", type: "submit" }, "Create")),
-    h("div", { style: "margin-top:.6rem" }, status));
+    h("h2", {}, h("label", { for: "course-name" }, courses.length ? "Add a course" : "Name your first course")),
+    h("div", { class: "new-course" }, nameInput), status);
+  const create = h("button", { class: "btn hot", type: "submit" }, "Create");
+  form.children[1].append(create);
 
-  const open = id => { if (id === "new") nameInput.focus(); else { const c = courses.find(x => x.id === id); location.hash = courseUrl(id, c.materials.length ? "ask" : "materials"); } };
-  const files = c => c.materials.length ? plural(c.materials.length, "file", "files") : "No files yet";
-  const list = courses.length ? h("section", { class: "panel" }, h("h2", {}, "Your courses"),
-    h("ul", { class: "courses" }, courses.map(c => h("li", {}, h("a", { href: courseUrl(c.id, c.materials.length ? "ask" : "materials") },
-      h("span", { class: "spine", style: "background:" + bookColor(c.id) }),
-      h("b", { class: "grow" }, c.name), h("span", { class: "small muted" }, files(c))))))) : null;
+  const card = h("div", { class: "panel plaque", "aria-live": "polite" });
+  const tabs = islands.map((c, i) => h("button", { type: "button", class: "tab" + (c.kind ? " new" : ""), onclick: () => scene.goTo(i) }, c.kind ? "+ New course" : c.name));
+  function show(i) {
+    const c = islands[i];
+    lastIsland = c.id || null;
+    card.replaceChildren(c.kind ? form : h("div", { class: "row" }, h("div", { class: "grow" }, h("h2", {}, c.name), h("span", { class: "muted" }, pagesOf(c))),
+      c.materials.length ? [h("a", { class: "btn go", href: courseUrl(c.id, "ask") }, icon("ask"), "Ask"), h("a", { class: "btn", href: courseUrl(c.id, "quiz") }, icon("quiz"), "Quiz"), h("a", { class: "btn", href: courseUrl(c.id, "materials") }, icon("files"), "Files")]
+        : h("a", { class: "btn go", href: dest(c) }, icon("plus"), "Add files")));
+    tabs.forEach((t, k) => { t.classList.toggle("on", k === i); k === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"); });
+    const row = tabs[0].parentElement, tab = tabs[i];
+    if (row && row.clientWidth) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  }
+  const arrow = (step, label, name) => h("button", { type: "button", class: "btn arrow", "aria-label": label, hidden: islands.length < 2, onclick: () => scene.go(step) }, icon(name));
   // UC-02/UC-03 A1: no courses yet; offer to create one, and say what happens next.
-  const how = courses.length ? null : h("section", { class: "panel" }, h("h2", {}, "How it works"),
+  const how = courses.length ? null : h("section", { class: "panel how" }, h("h2", {}, "How it works"),
     h("ol", { class: "steps3" },
-      h("li", {}, h("div", {}, h("b", {}, "Add your slides"), h("span", { class: "muted" }, "Each file becomes a book on your island."))),
+      h("li", {}, h("div", {}, h("b", {}, "Add your slides"), h("span", { class: "muted" }, "Each class gets an island. Each file becomes a book on it."))),
       h("li", {}, h("div", {}, h("b", {}, "Ask anything in them"), h("span", { class: "muted" }, "You get an answer and the page to check it on."))),
       h("li", {}, h("div", {}, h("b", {}, "Quiz yourself"), h("span", { class: "muted" }, "Practice questions from your own material.")))));
 
   const world = h("canvas", { class: "world", "aria-hidden": "true" });
-  const signs = [...courses.slice(0, 10).map(c => ({ id: c.id, el: h("a", { class: "sign", href: courseUrl(c.id, c.materials.length ? "ask" : "materials"), tabindex: "-1", "aria-hidden": "true" }, h("span", {}, c.name), h("small", {}, files(c))) })),
-    { id: "new", el: h("div", { class: "sign new", "aria-hidden": "true", onclick: () => open("new") }, "New course") }];
-  app.replaceChildren(h("div", { class: "home" },
-    h("section", { class: "stage" }, world, h("div", { class: "hero" },
-      h("h1", {}, "Ask your slides ", h("mark", {}, "anything.")),
-      h("p", {}, "Every answer shows you the page it came from. Nothing leaves your laptop.")), signs.map(s => s.el)),
-    h("aside", { class: "rail", "aria-label": "Courses" }, list, form, how)));
-  setScene(new Scene(world, { courses, topPad: innerWidth < 980 ? 225 : 190, onOpen: open }));
-  scene.signs = signs;
-  for (const s of signs) { s.el.addEventListener("pointerenter", () => { if (scene) scene.hover = s.id; }); s.el.addEventListener("pointerleave", () => { if (scene) scene.hover = null; }); }
+  const deck = h("div", { class: "deck" }, h("div", { class: "fly" }, arrow(-1, "Previous course", "left"), card, arrow(1, "Next course", "right")),
+    h("nav", { class: "tabs", "aria-label": "Courses", hidden: islands.length < 2 }, tabs));
+  app.replaceChildren(h("section", { class: "stage" }, world,
+    h("div", { class: "hero" }, h("h1", {}, "Ask your slides ", h("mark", {}, "anything.")), h("p", {}, "Every answer shows you the page it came from. Nothing leaves your laptop.")), how, deck));
+  show(start);
+  const small = innerWidth < 900;
+  setScene(new Scene(world, { courses: islands, at: start, topPad: small ? 200 : 34, bottomPad: deck.offsetHeight + (small ? 16 : 26), onMove: show,
+    onOpen: i => { if (islands[i].kind) nameInput.focus(); else location.hash = dest(islands[i]); } }));
+  const here = scene;
+  new ResizeObserver(() => { const s = innerWidth < 900; here.topPad = s ? 200 : 34; here.bottomPad = deck.offsetHeight + (s ? 16 : 26); }).observe(deck);
+  homeKeys = e => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.value) return;   // arrows still move inside typed text
+    e.preventDefault(); here.go(step);
+  };
 }
+window.addEventListener("keydown", e => { if (homeKeys && !e.metaKey && !e.ctrlKey && !e.altKey && !document.getElementById("dialog").open) homeKeys(e); });
 
 // ---------------------------------------------------------------------------------------------
 // Steps (1)-(2): one course
@@ -675,6 +754,7 @@ async function showCourse(courseId, wanted) {
   catch (err) { if (mine === visit) { setScene(null); app.replaceChildren(h("div", { style: "padding:2rem" }, msg("error", err.message), h("p", {}, h("a", { class: "btn", href: "#/" }, "All courses")))); } return; }
   if (mine !== visit) return;
   const tab = ["materials", "ask", "quiz"].includes(wanted) ? wanted : current.materials.length ? "ask" : "materials";
+  lastIsland = courseId;
   document.title = current.course.name + " | Study-Wise";
 
   const link = (t, label, i) => h("a", { href: courseUrl(courseId, t), class: "btn" + (t === tab ? " on" : ""), "aria-current": t === tab ? "page" : null }, icon(i), label);
@@ -684,7 +764,7 @@ async function showCourse(courseId, wanted) {
     h("aside", { class: "side" }, h("a", { class: "back", href: "#/" }, "← All courses"), h("h1", {}, current.course.name), sideStats, island,
       h("nav", { class: "nav", "aria-label": "Course sections" }, link("ask", "Ask", "ask"), link("quiz", "Quiz", "quiz"), link("materials", "Files", "files"))), body));
   drawStats();
-  setScene(new Scene(island, { courses: sceneCourse(), single: true }));
+  setScene(new Scene(island, { courses: sceneCourse() }));
   if (tab === "ask") renderAsk(body);
   else if (tab === "quiz") renderQuiz(body);
   else renderMaterials(body);
@@ -776,7 +856,7 @@ function renderMaterials(body) {
   drawList();
 }
 // A file dropped beside the drop zone must not replace the page.
-for (const ev of ["dragover", "drop"]) window.addEventListener(ev, e => e.preventDefault());
+for (const ev of ["dragover", "drop"]) window.addEventListener(ev, e => { if (Array.from(e.dataTransfer.types).includes("Files")) e.preventDefault(); });
 
 // ---------------------------------------------------------------------------------------------
 // UC-02: ask a question (FR-07, FR-08, FR-09, FR-15)
@@ -861,7 +941,10 @@ function renderAnswer({ a, took, materials }) {
 // UC-03: practice quiz (FR-10, FR-12, FR-13, FR-14, FR-17)
 // ---------------------------------------------------------------------------------------------
 
+let quizPane = null;  // the quiz screen, if it is showing
+
 function renderQuiz(body) {
+  quizPane = body;
   if (!current.materials.length) { body.replaceChildren(noMaterialsNotice("Then I'll write you practice questions from them.")); return; }
   if (quizState && quizState.courseId === current.courseId) { drawQuiz(body); return; }
 
@@ -881,9 +964,12 @@ function renderQuiz(body) {
       out.replaceChildren(note);
       try {
         const quiz = await api("POST", "/api/courses/" + courseId + "/quizzes", { material_ids: ids, count: n });
+        // The student may have moved on while it was being written: never replace a quiz they started since.
+        if (!body.isConnected && quizState) return;
         quizState = { courseId, quiz, chosen: {}, at: 0, saving: Promise.resolve(), saveError: null, result: null, revealed: null };
-        if (body.isConnected) { pose("happy", 1500); drawQuiz(body); }
-      } catch (err) { out.replaceChildren(msg("error", err.message)); go.disabled = false; pose("sad", 2200); }
+        const pane = body.isConnected ? body : quizPane;
+        if (pane && pane.isConnected && current.courseId === courseId) { pose("happy", 1500); drawQuiz(pane); }
+      } catch (err) { if (!body.isConnected) return; out.replaceChildren(msg("error", err.message)); go.disabled = false; pose("sad", 2200); }
     } },
     h("div", { class: "pick" }, current.materials.map((m, i) => h("label", {}, boxes[i], spine(m), h("span", { class: "grow" }, breakable(m.name), h("span", { class: "muted small", style: "display:block" }, sizeLabel(m)))))),
     h("div", { class: "panel" },
@@ -914,7 +1000,6 @@ window.addEventListener("keydown", e => {
   const i = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
   if (e.key.length === 1 && i >= 0) { e.preventDefault(); pickOption(i); }
 });
-window.addEventListener("hashchange", () => { pickOption = null; });
 
 function drawQuiz(body) {
   const s = quizState, q = s.quiz;
@@ -927,7 +1012,8 @@ function drawQuiz(body) {
 
   const question = q.questions[s.at], last = s.at === q.questions.length - 1, status = h("div", { "aria-live": "polite", style: "margin-top:1rem" });
   if (s.saveError) status.append(msg("error", s.saveError));
-  const goTo = i => { s.at = i; drawQuiz(body); };
+  // The screen is redrawn, so put the keyboard and screen reader on the new question.
+  const goTo = i => { s.at = i; drawQuiz(body); body.querySelector("legend").focus(); };
   const dots = q.questions.map((x, i) => h("button", { type: "button", class: (s.chosen[x.id] ? "done " : "") + (i === s.at ? "now" : ""), "aria-label": "Question " + (i + 1) + (s.chosen[x.id] ? ", answered" : ", not answered"), "aria-current": i === s.at ? "step" : null, onclick: () => goTo(i) }));
   const radios = question.options.map(o => h("input", { type: "radio", name: "q" + question.id, checked: s.chosen[question.id] === o.id, onchange: () => {
       // Steps (7)-(8): record the choice. Saves run one after another, so submitting can wait for them.
@@ -960,7 +1046,7 @@ function drawQuiz(body) {
 
   body.replaceChildren(short, h("div", { class: "row", style: "margin-bottom:.8rem" }, h("h2", { class: "grow", style: "font-size:1.6rem" }, "Question " + (s.at + 1) + " of " + q.questions.length), discard),
     h("div", { class: "progress" }, dots),
-    h("div", { class: "panel card-q" }, h("fieldset", {}, h("legend", {}, question.text),
+    h("div", { class: "panel card-q" }, h("fieldset", {}, h("legend", { tabindex: "-1" }, question.text),
       h("div", { class: "opts" }, question.options.map((o, i) => h("label", { class: "opt" }, radios[i], h("b", { "aria-hidden": "true" }, LETTERS[i]), h("span", { class: "grow" }, o.text)))))),
     status,
     h("div", { class: "row", style: "margin-top:1.25rem" }, h("button", { class: "btn", disabled: s.at === 0, onclick: () => goTo(s.at - 1) }, "Back"),
