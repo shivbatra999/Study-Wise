@@ -1,0 +1,3 @@
+# §8 Individual evidence — Pranab Neupane
+
+I implemented material removal (FR-06) and quiz history (FR-17) across three methods in `store.py`, along with seven tests in `tests/test_fr06_fr17.py` (F1–F7) confirming that removed files are never cited again and saved quizzes still show up after reopening the database (PR #63, commit `510aa8b`). Early on, my SQLite queries had syntax and query bugs that broke when running the tests; I fixed them before opening the PR while keeping every change inside my assigned section of `store.py`, bringing `store.py` to 100% coverage.
