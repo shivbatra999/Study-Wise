@@ -99,6 +99,21 @@ def test_D3_text_boxes_tables_and_grouped_shapes_are_read(tmp_path):
                                                 "In a group\nIn a nested group")]
 
 
+def test_D14_shape_of_a_type_python_pptx_does_not_recognise_is_still_read(tmp_path):
+    # Oracle: FR-02 (the deck imports with its slide's words) and FR-16, whose rejection is for a file that "cannot be
+    # opened". This deck opens; one text box has no txBox flag and no geometry, as some other tools save them, and
+    # python-pptx's shape_type raises NotImplementedError for it (found by Lokesh in review of PR #64).
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[BLANK])
+    box = add_textbox(slide, "Coupling measures dependence")
+    box._element.nvSpPr.cNvSpPr.attrib.pop("txBox")
+    prst_geom = box._element.spPr.prstGeom
+    prst_geom.getparent().remove(prst_geom)
+    path = tmp_path / "OtherTool.pptx"
+    prs.save(path)
+    assert extract_slides(path) == [PageText(1, "Coupling measures dependence")]
+
+
 def test_D4_speaker_notes_are_not_part_of_the_slide(tmp_path):
     # Oracle: extract_slides docstring (decided 9 Dec): notes are excluded, because FR-08's acceptance test opens the
     # cited slide to find the passage, and notes are not on the slide face.
