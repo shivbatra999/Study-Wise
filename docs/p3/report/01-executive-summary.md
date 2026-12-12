@@ -1,0 +1,8 @@
+# 1 Executive summary
+
+| | |
+|---|---|
+| What we built, in two sentences | Study-Wise is a study assistant that runs entirely on a student's laptop: a Python backend on 127.0.0.1, one SQLite file, and a local `llama3.2:3b` model through Ollama. A student imports course PDFs and PowerPoints, asks questions answered only from those files with page citations, and takes multiple-choice practice quizzes that show the source of every answer. |
+| What works end to end today | All three analysed use cases (UC-01 import, UC-02 ask, UC-03 quiz) through the browser UI, plus removing a material, quiz history, replace-on-reimport and the runtime-down message. Off-topic questions are refused (5/5), answers arrive in 2.34 s or less for 18 of 20 benchmark questions on a 24 GB laptop, and a 38-page deck imports in under a second. 352 automated tests pass with 98% line-and-branch coverage and a 96.7% mutation score on the two riskiest modules; a teammate rebuilt the system from a clean clone on Windows. |
+| What does not work, or was not built | Answer quality and quiz quality fall short: QR-03 is 9/20 against 17, and QR-04 is 11/30 against 24. On a CPU-only laptop answers take 36 to 55 s, so QR-01 is not met there. Short-answer quizzes (FR-11), guided setup (UC-06) and the usability study (QR-05) were not built or run. |
+| The single most important thing we learned | Speed and privacy were the risks we planned for, and both were solved; correctness was the risk we underrated. Checking that a citation is valid (ADR-05) does not make the sentence true, and only human scoring against the source (QR-03, QR-04) showed how far a 3B model falls short. |
