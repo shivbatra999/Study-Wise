@@ -1,0 +1,4 @@
+# §8 Individual evidence — Lavanya Bansal
+
+
+I built PowerPoint import and the PDF open check in `pptx_reader.py` (FR-02, FR-16; PRs #64 and #76, commits eb5a322 and 830e258), with 14 tests (D1–D14) that build their own `.pptx` files, and I decided that speaker notes are skipped while tables and grouped shapes are read. I also ran the clean-clone test on my own Windows laptop and saved the full transcript (`docs/p3/clean-clone-windows-terminal.txt`); three setup steps failed in PowerShell (`&&`, `source` and the blocked activation script), so I wrote the Windows setup block in the README (b7a0776, PR #68). What I got wrong: I detected grouped shapes with `shape.shape_type`, which raises an error for some shapes saved by other tools, so a readable deck was rejected as "the file could not be opened". Lokesh caught it in his review of PR #64; I fixed it by checking the `GroupShape` class instead, with test D14 reproducing his case (PR #76, commit 830e258).
