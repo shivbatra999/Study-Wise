@@ -17,14 +17,32 @@ Study-Wise is a private, local-first AI study assistant designed to help student
 
 Prerequisites: Python 3.10 or newer; Ollama with `llama3.2:3b` and `nomic-embed-text` pulled (only for real answers; tests do not need it).
 
+**macOS / Linux** (Terminal: bash or zsh):
+
 ```bash
 git clone https://github.com/shivbatra999/Study-Wise.git
 cd Study-Wise
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # after this, `python` means the venv's Python
 pip install -r requirements.txt
 python -m pytest --cov --cov-config=.coveragerc
 cd backend && python -m studywise                       # open http://127.0.0.1:8765
 ```
+
+**Windows** (PowerShell). Run one line at a time: Windows PowerShell 5.1 does not accept `&&`, and `source` does not exist there.
+
+```powershell
+git clone https://github.com/shivbatra999/Study-Wise.git
+cd Study-Wise
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # only for this window; needed because Windows blocks Activate.ps1 by default
+.venv\Scripts\Activate.ps1                                   # prompt now starts with (.venv)
+pip install -r requirements.txt
+python -m pytest --cov --cov-config=.coveragerc
+cd backend
+python -m studywise                                          # open http://127.0.0.1:8765
+```
+
+To skip the execution-policy step in every new window, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once instead.
 
 Data is stored in `~/.studywise/` (override with `STUDYWISE_DATA_DIR`). No accounts, keys or credentials are needed.
 
